@@ -68,13 +68,16 @@ Como a app é só para ti, não precisas de confirmar o email:
 ### 2.1 Dizer ao Supabase qual é o endereço da app
 1. No Supabase: **Authentication** → **URL Configuration**.
 2. Em **Site URL**, cola o endereço da Vercel e guarda.
+3. Mais abaixo, em **Redirect URLs**, carrega em **Add URL**, escreve o endereço da Vercel seguido de `/**`
+   (ex: `https://app-stock-tau.vercel.app/**`) e guarda. Isto permite que os links de confirmar conta e de
+   recuperar a palavra-passe voltem para a tua app.
 
 ---
 
 ## Parte 3 — Usar no telemóvel
 
 1. Abre o endereço da app no telemóvel.
-2. Carrega em **Ainda não tens conta? Criar conta**, põe o teu email e uma palavra-passe (mínimo 8 caracteres).
+2. Carrega em **Criar conta**, põe o teu email e uma palavra-passe (mínimo 8 caracteres).
 3. Instala a app no ecrã principal:
    - **iPhone (Safari)**: botão **Partilhar** → **Adicionar ao ecrã principal**.
    - **Android (Chrome)**: menu **⋮** → **Instalar app** (ou "Adicionar ao ecrã principal").
