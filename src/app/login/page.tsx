@@ -1,19 +1,31 @@
 import type { Metadata } from "next";
-import { LoginForm } from "./login-form";
+import Link from "next/link";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { SignInForm } from "@/components/auth/forms";
 
 export const metadata: Metadata = { title: "Entrar" };
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const { erro } = await searchParams;
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-10">
-      <div className="mb-8 text-center">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-600 text-2xl font-bold text-white">
-          S
-        </div>
-        <h1 className="text-2xl font-bold">App Stock</h1>
-        <p className="text-sm text-zinc-500">O teu stock e os teus lucros, num só sítio.</p>
-      </div>
-      <LoginForm />
-    </main>
+    <AuthShell
+      title="Entrar"
+      subtitle="Bem-vindo de volta. O teu stock está à tua espera."
+      accent="emerald"
+      icon="🔑"
+      footer={
+        <>
+          Ainda não tens conta?{" "}
+          <Link href="/criar-conta" className="font-semibold text-sky-700 underline dark:text-sky-400">
+            Criar conta
+          </Link>
+        </>
+      }
+    >
+      {erro === "link" && (
+        <p className="alert-error">O link do email já expirou ou já foi usado. Pede um novo, se precisares.</p>
+      )}
+      <SignInForm />
+    </AuthShell>
   );
 }
