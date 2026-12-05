@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { TABLE, type Level } from "@/lib/catalog";
+import { ImageError, sanitizeImage } from "@/lib/images";
 import { requireUser } from "@/lib/supabase/server";
 
 export type CatalogState = { error?: string; ok?: string } | undefined;
@@ -22,16 +23,21 @@ export async function uploadPhoto(_prev: CatalogState, formData: FormData): Prom
   const { id, table } = parse(formData);
   const file = formData.get("photo");
   if (!(file instanceof File) || file.size === 0) return { error: "Escolhe uma foto." };
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return { error: "A foto tem de ser JPG, PNG ou WebP." };
   if (file.size > 4 * 1024 * 1024) return { error: "A foto é demasiado grande (máximo 4 MB)." };
+
+  let clean: Buffer;
+  try {
+    clean = await sanitizeImage(file);
+  } catch (e) {
+    return { error: e instanceof ImageError ? e.message : "Não foi possível processar esta foto." };
+  }
 
   const { data: row } = await supabase.from(table).select("image_path").eq("id", id).maybeSingle();
   if (!row) return { error: "Não encontrado." };
 
-  const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const path = `${userId}/${table}/${id}-${Date.now()}.${ext}`;
-  const up = await supabase.storage.from("fotos").upload(path, file, { contentType: file.type });
-  if (up.error) return { error: `Não foi possível enviar: ${up.error.message}` };
+  const path = `${userId}/${table}/${id}-${Date.now()}.jpg`;
+  const up = await supabase.storage.from("fotos").upload(path, clean, { contentType: "image/jpeg" });
+  if (up.error) return { error: "Não foi possível enviar a foto. Tenta outra vez." };
 
   const { error } = await supabase.from(table).update({ image_path: path }).eq("id", id);
   if (error) return { error: error.message };
