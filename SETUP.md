@@ -29,7 +29,7 @@ Demora cerca de 15 minutos. Faz os passos pela ordem.
 4. Carrega em **Run** (canto inferior direito).
 5. Deve aparecer **"Success. No rows returned"**. Se aparecer um erro, copia a mensagem e envia-ma.
 
-> Só precisas de fazer isto **uma vez**.
+> Só precisas de fazer isto **uma vez**. Quando houver atualizações à base de dados, vê a secção [Atualizar a base de dados](#atualizar-a-base-de-dados) no fim.
 
 ### 1.3 Simplificar o registo (recomendado)
 Como a app é só para ti, não precisas de confirmar o email:
@@ -85,6 +85,24 @@ Depois de criares a tua conta, impede que outras pessoas criem contas na tua app
 2. **Desliga** a opção **Allow new users to sign up** e guarda.
 
 Mesmo que alguém criasse uma conta, nunca veria os teus dados (cada conta só vê o que é seu), mas assim fica tudo mais arrumado.
+
+---
+
+## Atualizar a base de dados
+
+Algumas melhorias precisam de mudar a base de dados. Cada uma vem num ficheiro novo em
+[`supabase/migrations/`](supabase/migrations/), numerado por ordem. Para cada ficheiro novo:
+
+1. Supabase → **SQL Editor** → **+ New query**.
+2. Copia o conteúdo do ficheiro, cola e carrega em **Run**.
+3. Deve aparecer **"Success. No rows returned"**.
+
+Corre o SQL **antes** de aceitares o PR que o traz, para a app nova não arrancar com a base de dados antiga.
+
+| Ficheiro | O que muda |
+| --- | --- |
+| `0001_init.sql` | Cria todas as tabelas (já feito na configuração inicial) |
+| `0002_estado_unico.sql` | Junta condição e estado num só campo, com os níveis da Vinted |
 
 ---
 

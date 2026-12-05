@@ -7,7 +7,7 @@ Pensada para o telemóvel primeiro e instalável como app (PWA).
 
 ## O que já faz (Fase 1, semana 1)
 
-- **Adicionar ao stock** com marca → modelo → variante, categoria, condição (Novo / Segunda mão), estado (Novo, Como novo, Usado, Com defeito), preço e data de compra, onde compraste e onde está anunciado.
+- **Adicionar ao stock** com marca → modelo → variante, categoria, estado (Novo com etiqueta, Novo sem etiqueta, Muito bom, Bom, Satisfatório, Com defeito), preço e data de compra, onde compraste e onde está anunciado.
 - Marcas, modelos e variantes são **reaproveitados automaticamente** (escrever "osprey" ou "Osprey " dá a mesma marca), para os históricos e médias baterem certo.
 - **Marcar como vendido** com preço, taxas e portes, e ver o **lucro líquido** e a margem antes de confirmar.
 - **Editar**, anular uma venda ou apagar um artigo.
@@ -30,7 +30,7 @@ Pensada para o telemóvel primeiro e instalável como app (PWA).
 ### Estrutura
 
 ```
-supabase/migrations/0001_init.sql   modelo de dados (tabelas, vista item_overview, RLS)
+supabase/migrations/               modelo de dados (correr por ordem no SQL Editor)
 src/proxy.ts                        renova a sessão e protege as páginas
 src/app/actions.ts                  guardar artigo, vender, anular, apagar
 src/app/(app)/                      páginas da app (stock, artigo, modelo)

@@ -5,12 +5,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { parseMoney } from "@/lib/format";
-import type { ItemCondition, ItemState } from "@/lib/types";
+import { STATES, type ItemState } from "@/lib/types";
 
 export type FormState = { error?: string } | undefined;
 
-const CONDITIONS: ItemCondition[] = ["novo", "segunda_mao"];
-const STATES: ItemState[] = ["novo", "como_novo", "usado", "com_defeito"];
 
 function clean(raw: FormDataEntryValue | null) {
   return String(raw ?? "").trim().replace(/\s+/g, " ");
@@ -67,7 +65,6 @@ export async function saveItem(_prev: FormState, formData: FormData): Promise<Fo
   const brandName = clean(formData.get("brand"));
   const modelName = clean(formData.get("model"));
   const variantName = clean(formData.get("variant"));
-  const condition = clean(formData.get("condition")) as ItemCondition;
   const state = clean(formData.get("state")) as ItemState;
   const purchasePrice = parseMoney(formData.get("purchase_price"));
   const askingPrice = parseMoney(formData.get("asking_price"));
@@ -81,7 +78,6 @@ export async function saveItem(_prev: FormState, formData: FormData): Promise<Fo
   if (purchasePrice === null || Number.isNaN(purchasePrice))
     return { error: "Indica um preço de compra válido (ex: 25 ou 25,50)." };
   if (Number.isNaN(askingPrice)) return { error: "O preço anunciado não é válido." };
-  if (!CONDITIONS.includes(condition)) return { error: "Escolhe a condição." };
   if (!STATES.includes(state)) return { error: "Escolhe o estado." };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(purchaseDate)) return { error: "Indica a data de compra." };
 
@@ -103,7 +99,6 @@ export async function saveItem(_prev: FormState, formData: FormData): Promise<Fo
     const row = {
       model_id: model.id,
       variant_id: variant?.id ?? null,
-      condition,
       state,
       purchase_price: purchasePrice,
       purchase_date: purchaseDate,
