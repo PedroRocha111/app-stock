@@ -1,0 +1,53 @@
+import Link from "next/link";
+import { date, itemTitle, money } from "@/lib/format";
+import { STATE_LABELS, type ItemOverview, type Platform } from "@/lib/types";
+
+export function ItemCard({ item, platforms }: { item: ItemOverview; platforms: Map<string, Platform> }) {
+  const sold = item.status === "vendido";
+  const listed = item.listed_platform_ids.map((id) => platforms.get(id)?.name).filter(Boolean);
+
+  return (
+    <Link href={`/items/${item.id}`} className="card flex items-start justify-between gap-3 active:scale-[.99]">
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-semibold">{itemTitle(item)}</p>
+        <p className="mt-0.5 text-sm text-zinc-500">
+          {[item.category_name, STATE_LABELS[item.state]].filter(Boolean).join(" · ")}
+        </p>
+        <div className="mt-2 flex flex-wrap gap-1">
+          {sold ? (
+            <span className="chip bg-emerald-50 py-0.5 text-xs text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+              Vendido {item.sale_platform_name ? `na ${item.sale_platform_name}` : ""} · {date(item.sale_date)}
+            </span>
+          ) : listed.length ? (
+            listed.map((n) => (
+              <span key={n} className="chip bg-sky-50 py-0.5 text-xs text-sky-800 dark:bg-sky-950 dark:text-sky-300">
+                {n}
+              </span>
+            ))
+          ) : (
+            <span className="chip bg-amber-50 py-0.5 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+              Por anunciar
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="shrink-0 text-right">
+        {sold ? (
+          <>
+            <p className="font-semibold">{money(item.sale_price)}</p>
+            <p className={`text-sm font-medium ${Number(item.net_profit) >= 0 ? "text-emerald-600" : "text-red-600"}`}>
+              {Number(item.net_profit) >= 0 ? "+" : ""}
+              {money(item.net_profit)}
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="font-semibold">{money(item.purchase_price)}</p>
+            <p className="text-xs text-zinc-500">custo</p>
+            {item.asking_price !== null && <p className="text-sm text-zinc-600">pede {money(item.asking_price)}</p>}
+          </>
+        )}
+      </div>
+    </Link>
+  );
+}
