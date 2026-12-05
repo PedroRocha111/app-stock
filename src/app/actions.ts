@@ -9,6 +9,17 @@ import { STATES, type ItemState } from "@/lib/types";
 
 export type FormState = { error?: string } | undefined;
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isUuid = (v: string | null) => v === null || UUID.test(v);
+const MAX_NAME = 80;
+const MAX_NOTES = 2000;
+
+/** Datas razoáveis: entre 2000 e amanhã (evita datas inventadas que estragam as contas). */
+function isSaneDate(v: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const t = Date.parse(`${v}T00:00:00Z`);
+  return Number.isFinite(t) && t >= Date.parse("2000-01-01T00:00:00Z") && t <= Date.now() + 86_400_000;
+}
 
 function clean(raw: FormDataEntryValue | null) {
   return String(raw ?? "").trim().replace(/\s+/g, " ");
@@ -79,7 +90,12 @@ export async function saveItem(_prev: FormState, formData: FormData): Promise<Fo
     return { error: "Indica um preço de compra válido (ex: 25 ou 25,50)." };
   if (Number.isNaN(askingPrice)) return { error: "O preço anunciado não é válido." };
   if (!STATES.includes(state)) return { error: "Escolhe o estado." };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(purchaseDate)) return { error: "Indica a data de compra." };
+  if (!isSaneDate(purchaseDate)) return { error: "Indica uma data de compra válida." };
+  if ([categoryName, brandName, modelName, variantName].some((n) => n.length > MAX_NAME))
+    return { error: `Os nomes podem ter no máximo ${MAX_NAME} caracteres.` };
+  if (notes && notes.length > MAX_NOTES) return { error: `As notas podem ter no máximo ${MAX_NOTES} caracteres.` };
+  if (!isUuid(id) || !isUuid(purchasePlatformId) || !listed.every(isUuid) || listed.length > 20)
+    return { error: "Pedido inválido." };
 
   let itemId = id;
   try {
@@ -126,7 +142,8 @@ export async function saveItem(_prev: FormState, formData: FormData): Promise<Fo
       if (ins.error) throw new Error(ins.error.message);
     }
   } catch (e) {
-    return { error: `Não foi possível guardar: ${(e as Error).message}` };
+    console.error("saveItem", e);
+    return { error: "Não foi possível guardar. Verifica os dados e tenta outra vez." };
   }
 
   revalidatePath("/", "layout");
@@ -143,11 +160,11 @@ export async function sellItem(_prev: FormState, formData: FormData): Promise<Fo
   const platformId = clean(formData.get("platform_id")) || null;
   const saleDate = clean(formData.get("sale_date"));
 
-  if (!itemId) return { error: "Artigo em falta." };
+  if (!itemId || !isUuid(itemId) || !isUuid(platformId)) return { error: "Artigo em falta." };
   if (salePrice === null || Number.isNaN(salePrice))
     return { error: "Indica o preço de venda (ex: 40 ou 39,90)." };
   if (Number.isNaN(fees) || Number.isNaN(shipping)) return { error: "Taxas ou portes inválidos." };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(saleDate)) return { error: "Indica a data da venda." };
+  if (!isSaneDate(saleDate)) return { error: "Indica uma data de venda válida." };
 
   const { error } = await supabase.from("sales").upsert(
     {
@@ -160,7 +177,10 @@ export async function sellItem(_prev: FormState, formData: FormData): Promise<Fo
     },
     { onConflict: "item_id" },
   );
-  if (error) return { error: `Não foi possível registar a venda: ${error.message}` };
+  if (error) {
+    console.error("sellItem", error);
+    return { error: "Não foi possível registar a venda. Verifica os dados e tenta outra vez." };
+  }
 
   revalidatePath("/", "layout");
   redirect(`/items/${itemId}`);
@@ -169,6 +189,7 @@ export async function sellItem(_prev: FormState, formData: FormData): Promise<Fo
 export async function undoSale(formData: FormData) {
   const { supabase } = await requireUser();
   const itemId = clean(formData.get("item_id"));
+  if (!isUuid(itemId)) redirect("/");
   await supabase.from("sales").delete().eq("item_id", itemId);
   revalidatePath("/", "layout");
   redirect(`/items/${itemId}`);
@@ -177,6 +198,7 @@ export async function undoSale(formData: FormData) {
 export async function deleteItem(formData: FormData) {
   const { supabase } = await requireUser();
   const itemId = clean(formData.get("item_id"));
+  if (!isUuid(itemId)) redirect("/");
   await supabase.from("items").delete().eq("id", itemId);
   revalidatePath("/", "layout");
   redirect("/");

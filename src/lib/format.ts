@@ -19,13 +19,16 @@ export function itemTitle(i: { brand_name: string; model_name: string; variant_n
   return [i.brand_name, i.model_name, i.variant_name].filter(Boolean).join(" · ");
 }
 
-/** Aceita "12,50" ou "12.50". Devolve null se vazio. */
+/** Valor máximo aceite num preço (proteção contra valores absurdos ou manipulados). */
+export const MAX_PRICE = 1_000_000;
+
+/** Aceita "12,50" ou "12.50". Devolve null se vazio e NaN se inválido, negativo ou acima do máximo. */
 export function parseMoney(raw: FormDataEntryValue | null): number | null {
   if (raw === null) return null;
   const s = String(raw).trim().replace(/\s/g, "").replace("€", "").replace(",", ".");
   if (s === "") return null;
   const n = Number(s);
-  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN;
+  return Number.isFinite(n) && n >= 0 && n <= MAX_PRICE ? Math.round(n * 100) / 100 : NaN;
 }
 
 export function marginPct(profit: number, cost: number) {
