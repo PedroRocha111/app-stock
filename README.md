@@ -15,6 +15,9 @@ Pensada para o telemóvel primeiro e instalável como app (PWA).
 - Resumo no topo: artigos em stock e valor investido, lucro do mês e lucro total.
 - **Histórico por modelo**: todas as unidades de um modelo com compra média, venda média, lucro e margem médios.
 
+- **Simulador de compra**: escreves quanto te pedem e a app diz a margem estimada com base nas tuas vendas (variante → modelo → marca) e o preço máximo para ganhares 30%.
+- **Exportar para Excel**: descarrega todos os artigos num ficheiro que o Excel abre diretamente (também serve de cópia de segurança).
+
 ## Próximos passos (resto da Fase 1)
 
 - Gráficos de preço médio de compra vs. venda ao longo do tempo.
