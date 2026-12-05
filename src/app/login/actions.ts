@@ -3,8 +3,9 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient, requireUser } from "@/lib/supabase/server";
+import { TERMS_VERSION, isAccountType } from "@/lib/account";
 
-export type AuthState = { error?: string; message?: string; email?: string } | undefined;
+export type AuthState = { error?: string; message?: string; email?: string; name?: string; type?: string } | undefined;
 
 async function origin() {
   const h = await headers();
@@ -26,17 +27,29 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
-  if (!email || !password) return { error: "Preenche o email e a palavra-passe.", email };
-  if (password.length < 8) return { error: "A palavra-passe deve ter pelo menos 8 caracteres.", email };
-  if (password !== confirm) return { error: "As duas palavras-passe não são iguais.", email };
+  const name = String(formData.get("full_name") ?? "").trim().replace(/\s+/g, " ");
+  const type = String(formData.get("account_type") ?? "");
+  const back = { email, name, type };
+  if (!name) return { error: "Escreve o teu nome.", ...back };
+  if (name.length > 100) return { error: "O nome é demasiado comprido.", ...back };
+  if (!isAccountType(type)) return { error: "Escolhe o tipo de conta.", ...back };
+  if (!email || !password) return { error: "Preenche o email e a palavra-passe.", ...back };
+  if (password.length < 8) return { error: "A palavra-passe deve ter pelo menos 8 caracteres.", ...back };
+  if (password !== confirm) return { error: "As duas palavras-passe não são iguais.", ...back };
+  if (formData.get("terms") !== "on")
+    return { error: "Para criar conta tens de aceitar os Termos de Utilização e a Política de Privacidade.", ...back };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${await origin()}/auth/callback` },
+    options: {
+      emailRedirectTo: `${await origin()}/auth/callback`,
+      // Vai para o perfil (tabela profiles) através de um trigger na base de dados.
+      data: { full_name: name, account_type: type, terms_version: TERMS_VERSION },
+    },
   });
-  if (error) return { error: traduzir(error.message), email };
+  if (error) return { error: traduzir(error.message), ...back };
   if (!data.session) {
     return {
       message: "Conta criada! Abre o email de confirmação que te enviámos e depois volta aqui para entrar.",

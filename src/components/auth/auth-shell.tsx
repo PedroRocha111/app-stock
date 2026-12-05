@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { LogoMark, Wordmark } from "@/components/logo";
+import { LegalLinks } from "@/components/legal-links";
 
 /**
  * Moldura comum aos ecrãs de entrada. Cada ecrã tem um visual próprio, todos a preto e branco:
@@ -55,6 +56,7 @@ export function AuthShell({
       <div className="relative z-10 mx-auto -mt-10 w-full max-w-sm flex-1 px-4 pb-10">
         <div className="card space-y-4 p-5 shadow-lg">{children}</div>
         {footer && <div className="mt-6 text-center text-sm">{footer}</div>}
+        <LegalLinks className="mt-8" />
       </div>
     </main>
   );
