@@ -16,6 +16,9 @@ Pensada para o telemóvel primeiro e instalável como app (PWA).
 - **Finanças**: lucro líquido por mês (e por dia ao tocar num mês), faturado, investido, margem, tempo até vender, artigos parados há mais de 60 dias e os modelos mais vendidos, com filtros por ano, categoria e plataforma.
 - **Catálogo** marca → modelo → variante: cartões com foto, unidades, vendas e lucro; em cada nível um gráfico do preço médio de compra vs. venda por mês, mudar o nome, juntar duplicados e tirar ou escolher uma foto.
 
+- **Simulador de compra**: escreves quanto te pedem e a app diz a margem estimada com base nas tuas vendas (variante → modelo → marca) e o preço máximo para ganhares 30%.
+- **Exportar para Excel**: descarrega todos os artigos num ficheiro que o Excel abre diretamente (também serve de cópia de segurança).
+
 ## Próximos passos (resto da Fase 1)
 
 - Gráficos de preço médio de compra vs. venda ao longo do tempo.
