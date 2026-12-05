@@ -107,6 +107,7 @@ Corre o SQL **antes** de aceitares o PR que o traz, para a app nova não arranca
 | `0001_init.sql` | Cria todas as tabelas (já feito na configuração inicial) |
 | `0002_estado_unico.sql` | Junta condição e estado num só campo, com os níveis da Vinted |
 | `0003_catalogo_fotos.sql` | Fotos no catálogo (armazenamento privado) e juntar duplicados |
+| `0005_perfil.sql` | Perfil (nome, tipo de conta), aceitação dos termos e apagar conta |
 
 ---
 

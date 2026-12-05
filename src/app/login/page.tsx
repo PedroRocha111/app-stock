@@ -6,7 +6,7 @@ import { SignInForm } from "@/components/auth/forms";
 export const metadata: Metadata = { title: "Entrar" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { erro } = await searchParams;
+  const { erro, conta } = await searchParams;
   return (
     <AuthShell
       title="Entrar"
@@ -25,6 +25,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       {erro === "link" && (
         <p className="alert-error">O link do email já expirou ou já foi usado. Pede um novo, se precisares.</p>
       )}
+      {conta === "apagada" && <p className="alert-ok">A tua conta e todos os dados foram apagados.</p>}
       <SignInForm />
     </AuthShell>
   );
