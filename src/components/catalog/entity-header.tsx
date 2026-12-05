@@ -72,7 +72,7 @@ export function EntityHeader({
         >
           <Photo url={photoUrl} name={name} size="lg" />
           <span className="absolute -right-1 -bottom-1 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900 text-sm text-white ring-2 ring-background dark:bg-white dark:text-zinc-900">
-            {uploading || busy ? "…" : "📷"}
+            {uploading || busy ? "…" : "+"}
           </span>
         </button>
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={onPick} />
@@ -85,7 +85,7 @@ export function EntityHeader({
       {photoState?.error && <p className="alert-error">{photoState.error}</p>}
 
       <details className="card p-0 [&_summary::-webkit-details-marker]:hidden">
-        <summary className="cursor-pointer px-4 py-3 text-sm font-medium">✏️ Editar {NOUN[level]}</summary>
+        <summary className="cursor-pointer px-4 py-3 text-sm font-medium">Editar {NOUN[level]}</summary>
         <div className="space-y-4 border-t border-black/5 p-4 dark:border-white/10">
           <form action={renameAction} className="space-y-2">
             <input type="hidden" name="level" value={level} />

@@ -10,10 +10,10 @@ export default function ResetPage() {
     <AuthShell
       title="Recuperar acesso"
       subtitle="Escreve o email da tua conta e enviamos-te um link para escolheres uma nova palavra-passe."
-      accent="amber"
-      icon="📩"
+      variant="stripes"
+      icon="@"
       footer={
-        <Link href="/login" className="font-semibold text-emerald-700 underline dark:text-emerald-400">
+        <Link href="/login" className="font-semibold underline">
           ← Voltar a entrar
         </Link>
       }

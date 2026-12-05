@@ -11,8 +11,8 @@ export default async function NewPasswordPage() {
     <AuthShell
       title="Nova palavra-passe"
       subtitle={email ? `Escolhe a nova palavra-passe para ${email}.` : "Escolhe a tua nova palavra-passe."}
-      accent="amber"
-      icon="🔒"
+      variant="stripes"
+      icon="*"
     >
       <NewPasswordForm />
     </AuthShell>

@@ -122,12 +122,12 @@ export function ItemForm({ catalog, item }: { catalog: Catalog; item?: ItemOverv
               role="radio"
               aria-checked={itemState === s}
               onClick={() => setItemState(s)}
-              className={`flex flex-col items-start gap-0.5 rounded-xl px-4 py-2.5 text-left transition ${
-                itemState === s ? "bg-emerald-600 text-white" : "bg-zinc-100 dark:bg-zinc-800"
+              className={`flex flex-col items-start gap-0.5 rounded-lg px-4 py-2.5 text-left transition ${
+                itemState === s ? "bg-ink text-paper" : "bg-zinc-100 dark:bg-zinc-800"
               }`}
             >
               <span className="font-semibold">{STATE_LABELS[s]}</span>
-              <span className={`text-xs ${itemState === s ? "text-white/80" : "text-zinc-500"}`}>{STATE_HINTS[s]}</span>
+              <span className={`text-xs ${itemState === s ? "opacity-70" : "text-zinc-500"}`}>{STATE_HINTS[s]}</span>
             </button>
           ))}
         </div>
@@ -195,7 +195,7 @@ export function ItemForm({ catalog, item }: { catalog: Catalog; item?: ItemOverv
                   defaultChecked={item?.listed_platform_ids.includes(p.id)}
                   className="peer sr-only"
                 />
-                <span className="chip bg-zinc-100 font-normal peer-checked:bg-sky-600 peer-checked:text-white dark:bg-zinc-800">
+                <span className="chip bg-zinc-100 font-normal peer-checked:bg-ink peer-checked:text-paper dark:bg-zinc-800">
                   {p.name}
                 </span>
               </label>

@@ -79,7 +79,7 @@ export function DailyChart({ bars, label }: { bars: Bar[]; label: string }) {
 export function ClearMonth({ params }: { params: Params }) {
   const { go } = useNav(params);
   return (
-    <button type="button" onClick={() => go({ mes: "" })} className="text-sm text-emerald-700 underline dark:text-emerald-400">
+    <button type="button" onClick={() => go({ mes: "" })} className="text-sm font-medium underline">
       Ver o ano todo
     </button>
   );

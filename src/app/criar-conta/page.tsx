@@ -10,12 +10,12 @@ export default function SignUpPage() {
     <AuthShell
       title="Criar conta"
       subtitle="Começa a registar o teu stock e a ver quanto lucras em cada artigo."
-      accent="sky"
-      icon="✨"
+      variant="light"
+      icon="+"
       footer={
         <>
           Já tens conta?{" "}
-          <Link href="/login" className="font-semibold text-emerald-700 underline dark:text-emerald-400">
+          <Link href="/login" className="font-semibold underline">
             Entrar
           </Link>
         </>

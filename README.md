@@ -1,7 +1,9 @@
-# App Stock
+# Stock Builder
 
 Gestão de stock e rentabilidade para revenda de artigos novos e em segunda mão (Vinted, OLX, Wallapop, Facebook Marketplace…).
 Pensada para o telemóvel primeiro e instalável como app (PWA).
+
+Identidade: preto e branco, estética mecânica. O logótipo é um braço a fazer bícep, metade real (sólido) e metade digital (circuito), em `src/components/logo.tsx`. Verde e vermelho ficam reservados para lucro e prejuízo.
 
 👉 **Para pôr a app a funcionar, segue o [guia de configuração](SETUP.md).**
 

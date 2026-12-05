@@ -28,7 +28,7 @@ export function SignInForm() {
       <label className="field">
         <span className="flex items-center justify-between">
           Palavra-passe
-          <Link href="/recuperar" className="font-normal text-emerald-700 underline dark:text-emerald-400">
+          <Link href="/recuperar" className="font-normal underline">
             Esqueci-me
           </Link>
         </span>
@@ -76,7 +76,7 @@ export function SignUpForm() {
       <EmailField defaultValue={state?.email} />
       <NewPasswordFields />
       <Feedback state={state} />
-      <button className="btn w-full bg-sky-700 text-white hover:bg-sky-800" disabled={pending}>
+      <button className="btn w-full border-2 border-ink bg-paper text-ink hover:bg-ink hover:text-paper" disabled={pending}>
         {pending ? "A criar…" : "Criar conta"}
       </button>
     </form>
@@ -89,7 +89,7 @@ export function ResetRequestForm() {
     <form action={action} className="space-y-4">
       <EmailField defaultValue={state?.email} />
       <Feedback state={state} />
-      <button className="btn w-full bg-amber-600 text-white hover:bg-amber-700" disabled={pending}>
+      <button className="btn-primary w-full" disabled={pending}>
         {pending ? "A enviar…" : "Enviar link"}
       </button>
     </form>
@@ -102,7 +102,7 @@ export function NewPasswordForm() {
     <form action={action} className="space-y-4">
       <NewPasswordFields />
       <Feedback state={state} />
-      <button className="btn w-full bg-amber-600 text-white hover:bg-amber-700" disabled={pending}>
+      <button className="btn-primary w-full" disabled={pending}>
         {pending ? "A guardar…" : "Guardar nova palavra-passe"}
       </button>
     </form>

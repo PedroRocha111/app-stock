@@ -42,11 +42,11 @@ export default async function ItemPage({ params }: PageProps<"/items/[id]">) {
           </Link>
         ) : (
           <Link href={`/items/${item.id}/sell`} className="btn-primary">
-            💶 Marcar vendido
+            Marcar vendido
           </Link>
         )}
         <Link href={`/items/${item.id}/edit`} className="btn-secondary">
-          ✏️ Editar
+          Editar
         </Link>
       </div>
 

@@ -11,12 +11,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <AuthShell
       title="Entrar"
       subtitle="Bem-vindo de volta. O teu stock está à tua espera."
-      accent="emerald"
-      icon="🔑"
+      variant="dark"
+      icon="→"
       footer={
         <>
           Ainda não tens conta?{" "}
-          <Link href="/criar-conta" className="font-semibold text-sky-700 underline dark:text-sky-400">
+          <Link href="/criar-conta" className="font-semibold underline">
             Criar conta
           </Link>
         </>

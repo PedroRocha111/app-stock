@@ -128,7 +128,7 @@ export function Simulator({ catalog, sold }: { catalog: Catalog; sold: SoldRow[]
             Para ganhares pelo menos {TARGET * 100}%, não pagues mais de <b>{money(result.maxPrice)}</b>.
           </p>
           {modelObj && (
-            <Link href={`/models/${modelObj.id}`} className="block text-center text-sm text-zinc-500 underline">
+            <Link href={`/catalogo/modelo/${modelObj.id}`} className="block text-center text-sm text-zinc-500 underline">
               Ver histórico deste modelo
             </Link>
           )}

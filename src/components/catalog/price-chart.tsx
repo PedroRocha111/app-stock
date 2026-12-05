@@ -6,8 +6,8 @@ import { money } from "@/lib/format";
 type Point = { month: string; buy: number | null; sell: number | null; nBuy: number; nSell: number };
 
 const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-const BUY = "#d97706"; // âmbar: compra
-const SELL = "#0369a1"; // azul: venda
+const BUY = "#8a8a8a"; // cinzento tracejado: compra
+const SELL = "currentColor"; // preto (ou branco no modo escuro): venda
 const label = (m: string) => `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(2, 4)}`;
 
 /** Preço médio de compra vs. venda por mês (um só eixo, em euros). */
@@ -38,7 +38,7 @@ export function PriceChart({ points }: { points: Point[] }) {
   const h = hover !== null ? points[hover] : null;
 
   return (
-    <div>
+    <div className="text-ink">
       <div className="mb-2 flex gap-4 text-xs text-zinc-600 dark:text-zinc-400">
         <span className="flex items-center gap-1.5">
           <svg width="18" height="6" aria-hidden><line x1="0" y1="3" x2="18" y2="3" stroke={BUY} strokeWidth="2" strokeDasharray="4 3" /></svg>
