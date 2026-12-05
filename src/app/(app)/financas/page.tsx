@@ -172,7 +172,7 @@ export default async function FinancePage({ searchParams }: PageProps<"/financas
               {top.map((m) => (
                 <tr key={m.id} className="border-t border-black/5 dark:border-white/10">
                   <td className="py-2">
-                    <Link href={`/models/${m.id}`} className="underline-offset-2 hover:underline">
+                    <Link href={`/catalogo/modelo/${m.id}`} className="underline-offset-2 hover:underline">
                       {m.name}
                     </Link>
                   </td>

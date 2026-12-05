@@ -14,7 +14,7 @@ Pensada para o telemóvel primeiro e instalável como app (PWA).
 - **Filtros**: em stock / vendidos / todos, categoria, plataforma (compra, anúncio ou venda) e pesquisa por texto.
 - Resumo no topo: artigos em stock e valor investido, lucro do mês e lucro total.
 - **Finanças**: lucro líquido por mês (e por dia ao tocar num mês), faturado, investido, margem, tempo até vender, artigos parados há mais de 60 dias e os modelos mais vendidos, com filtros por ano, categoria e plataforma.
-- **Histórico por modelo**: todas as unidades de um modelo com compra média, venda média, lucro e margem médios.
+- **Catálogo** marca → modelo → variante: cartões com foto, unidades, vendas e lucro; em cada nível um gráfico do preço médio de compra vs. venda por mês, mudar o nome, juntar duplicados e tirar ou escolher uma foto.
 
 ## Próximos passos (resto da Fase 1)
 
