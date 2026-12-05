@@ -6,13 +6,13 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "App Stock", template: "%s · App Stock" },
+  title: { default: "Stock Builder", template: "%s · Stock Builder" },
   description: "Gestão de stock e rentabilidade para revenda.",
-  appleWebApp: { capable: true, title: "Stock", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Stock Builder", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#059669",
+  themeColor: "#0a0a0a",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

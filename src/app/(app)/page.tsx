@@ -61,6 +61,11 @@ export default async function StockPage({ searchParams }: { searchParams: Search
         <Stat label="Lucro total" value={money(stats.profit)} positive={stats.profit >= 0} />
       </section>
 
+      <div className="grid grid-cols-2 gap-2">
+        <Link href="/simulador" className="btn-secondary text-sm">Simular compra</Link>
+        <a href="/exportar" className="btn-secondary text-sm" download>Exportar para Excel</a>
+      </div>
+
       <Filters
         status={status}
         category={category}

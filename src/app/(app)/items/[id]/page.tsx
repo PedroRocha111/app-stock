@@ -4,7 +4,7 @@ import { deleteItem, undoSale } from "@/app/actions";
 import { getCatalog, getItem } from "@/lib/data";
 import { date, itemTitle, marginPct, money } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
-import { CONDITION_LABELS, STATE_LABELS, STATUS_LABELS } from "@/lib/types";
+import { STATE_LABELS, STATUS_LABELS } from "@/lib/types";
 
 export default async function ItemPage({ params }: PageProps<"/items/[id]">) {
   const { id } = await params;
@@ -30,7 +30,6 @@ export default async function ItemPage({ params }: PageProps<"/items/[id]">) {
           >
             {STATUS_LABELS[item.status]}
           </span>
-          <span className="chip bg-zinc-100 dark:bg-zinc-800">{CONDITION_LABELS[item.condition]}</span>
           <span className="chip bg-zinc-100 dark:bg-zinc-800">{STATE_LABELS[item.state]}</span>
           {item.category_name && <span className="chip bg-zinc-100 dark:bg-zinc-800">{item.category_name}</span>}
         </div>
@@ -43,11 +42,11 @@ export default async function ItemPage({ params }: PageProps<"/items/[id]">) {
           </Link>
         ) : (
           <Link href={`/items/${item.id}/sell`} className="btn-primary">
-            💶 Marcar vendido
+            Marcar vendido
           </Link>
         )}
         <Link href={`/items/${item.id}/edit`} className="btn-secondary">
-          ✏️ Editar
+          Editar
         </Link>
       </div>
 
@@ -98,7 +97,7 @@ export default async function ItemPage({ params }: PageProps<"/items/[id]">) {
         {item.notes && <p className="mt-3 text-sm whitespace-pre-wrap text-zinc-600 dark:text-zinc-400">{item.notes}</p>}
       </section>
 
-      <Link href={`/models/${item.model_id}`} className="card flex items-center justify-between">
+      <Link href={`/catalogo/modelo/${item.model_id}`} className="card flex items-center justify-between">
         <span>
           <span className="block font-semibold">Histórico deste modelo</span>
           <span className="text-sm text-zinc-500">Todas as unidades de {item.brand_name} {item.model_name}</span>

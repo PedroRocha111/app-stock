@@ -1,16 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f7f8;
-  --foreground: #18181b;
+  --background: #f2f2f0;
+  --foreground: #0a0a0a;
   --card: #ffffff;
+  --ink: #0a0a0a;
+  --paper: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0b0b0c;
-    --foreground: #ededed;
-    --card: #18181b;
+    --background: #0a0a0a;
+    --foreground: #f2f2f0;
+    --card: #161616;
+    --ink: #f2f2f0;
+    --paper: #0a0a0a;
   }
 }
 
@@ -18,6 +22,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -29,21 +35,21 @@ body {
 }
 
 @utility btn {
-  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold transition active:scale-[.98] disabled:opacity-60;
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-4 text-base font-semibold tracking-wide transition active:scale-[.98] disabled:opacity-60;
 }
 
 @layer components {
   .card {
-    @apply rounded-2xl bg-card p-4 shadow-sm ring-1 ring-black/5 dark:ring-white/10;
+    @apply rounded-lg bg-card p-4 ring-1 ring-black/10 dark:ring-white/10;
   }
   .field {
     @apply flex flex-col gap-1 text-sm font-medium;
   }
   .input {
-    @apply w-full rounded-xl border border-zinc-300 bg-card px-3 py-3 text-base font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30 dark:border-zinc-700;
+    @apply w-full rounded-lg border border-zinc-300 bg-card px-3 py-3 text-base font-normal outline-none focus:border-ink focus:ring-2 focus:ring-ink/20 dark:border-zinc-700;
   }
   .btn-primary {
-    @apply btn bg-emerald-600 text-white hover:bg-emerald-700;
+    @apply btn bg-ink text-paper hover:opacity-90;
   }
   .btn-secondary {
     @apply btn bg-zinc-200 text-zinc-900 hover:bg-zinc-300 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700;
@@ -55,9 +61,19 @@ body {
     @apply inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap;
   }
   .alert-error {
-    @apply rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300;
+    @apply rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300;
   }
   .alert-ok {
-    @apply rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300;
+    @apply rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300;
   }
+}
+
+/* Padrão de circuito (decorativo) */
+.bg-circuit {
+  background-image:
+    radial-gradient(circle at 12px 12px, currentColor 2px, transparent 2.5px),
+    linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor);
+  background-size: 48px 48px, 1px 24px, 24px 1px;
+  background-position: 0 0, 12px 12px, 12px 12px;
+  background-repeat: repeat;
 }

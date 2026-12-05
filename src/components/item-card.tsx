@@ -20,12 +20,12 @@ export function ItemCard({ item, platforms }: { item: ItemOverview; platforms: M
             </span>
           ) : listed.length ? (
             listed.map((n) => (
-              <span key={n} className="chip bg-sky-50 py-0.5 text-xs text-sky-800 dark:bg-sky-950 dark:text-sky-300">
+              <span key={n} className="chip border border-zinc-300 py-0.5 text-xs text-zinc-700 dark:border-zinc-700 dark:text-zinc-300">
                 {n}
               </span>
             ))
           ) : (
-            <span className="chip bg-amber-50 py-0.5 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+            <span className="chip border border-dashed border-zinc-400 py-0.5 text-xs text-zinc-500">
               Por anunciar
             </span>
           )}

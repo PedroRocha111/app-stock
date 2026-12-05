@@ -1,18 +1,32 @@
-export type ItemCondition = "novo" | "segunda_mao";
-export type ItemState = "novo" | "como_novo" | "usado" | "com_defeito";
+export type ItemState =
+  | "novo_com_etiqueta"
+  | "novo_sem_etiqueta"
+  | "muito_bom"
+  | "bom"
+  | "satisfatorio"
+  | "com_defeito";
 export type ItemStatus = "em_stock" | "vendido";
 
-export const CONDITION_LABELS: Record<ItemCondition, string> = {
-  novo: "Novo",
-  segunda_mao: "Segunda mão",
-};
-
+/** Níveis de estado, pela ordem em que aparecem (iguais aos da Vinted). */
 export const STATE_LABELS: Record<ItemState, string> = {
-  novo: "Novo",
-  como_novo: "Como novo",
-  usado: "Usado",
+  novo_com_etiqueta: "Novo com etiqueta",
+  novo_sem_etiqueta: "Novo sem etiqueta",
+  muito_bom: "Muito bom",
+  bom: "Bom",
+  satisfatorio: "Satisfatório",
   com_defeito: "Com defeito",
 };
+
+export const STATE_HINTS: Record<ItemState, string> = {
+  novo_com_etiqueta: "Nunca usado, com etiquetas ou na caixa",
+  novo_sem_etiqueta: "Nunca usado, sem etiquetas",
+  muito_bom: "Pouco usado, sem defeitos visíveis",
+  bom: "Usado, com sinais ligeiros de uso",
+  satisfatorio: "Bastante usado, com sinais visíveis",
+  com_defeito: "Tem defeitos ou serve para peças",
+};
+
+export const STATES = Object.keys(STATE_LABELS) as ItemState[];
 
 export const STATUS_LABELS: Record<ItemStatus, string> = {
   em_stock: "Em stock",
@@ -29,7 +43,6 @@ export type Variant = { id: string; name: string; model_id: string };
 export type ItemOverview = {
   id: string;
   status: ItemStatus;
-  condition: ItemCondition;
   state: ItemState;
   purchase_price: number;
   purchase_date: string;

@@ -4,14 +4,7 @@ import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import { saveItem } from "@/app/actions";
 import { today } from "@/lib/format";
-import {
-  CONDITION_LABELS,
-  STATE_LABELS,
-  type Catalog,
-  type ItemCondition,
-  type ItemOverview,
-  type ItemState,
-} from "@/lib/types";
+import { STATE_HINTS, STATE_LABELS, STATES, type Catalog, type ItemOverview, type ItemState } from "@/lib/types";
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -20,8 +13,7 @@ export function ItemForm({ catalog, item }: { catalog: Catalog; item?: ItemOverv
   const [brand, setBrand] = useState(item?.brand_name ?? "");
   const [model, setModel] = useState(item?.model_name ?? "");
   const [category, setCategory] = useState(item?.category_name ?? "");
-  const [condition, setCondition] = useState<ItemCondition>(item?.condition ?? "segunda_mao");
-  const [itemState, setItemState] = useState<ItemState>(item?.state ?? "usado");
+  const [itemState, setItemState] = useState<ItemState>(item?.state ?? "bom");
 
   // Sugestões: só modelos da marca escrita, só variantes do modelo escrito.
   const brandId = catalog.brands.find((b) => same(b.name, brand))?.id;
@@ -120,32 +112,22 @@ export function ItemForm({ catalog, item }: { catalog: Catalog; item?: ItemOverv
       </section>
 
       <section className="card space-y-3">
-        <h2 className="font-semibold">Condição e estado</h2>
-        <input type="hidden" name="condition" value={condition} />
-        <p className="text-sm font-medium">Condição</p>
-        <div className="grid grid-cols-2 gap-2">
-          {(Object.keys(CONDITION_LABELS) as ItemCondition[]).map((c) => (
-            <button
-              type="button"
-              key={c}
-              onClick={() => setCondition(c)}
-              className={`btn ${condition === c ? "bg-emerald-600 text-white" : "bg-zinc-100 dark:bg-zinc-800"}`}
-            >
-              {CONDITION_LABELS[c]}
-            </button>
-          ))}
-        </div>
+        <h2 className="font-semibold">Estado</h2>
         <input type="hidden" name="state" value={itemState} />
-        <p className="text-sm font-medium">Estado</p>
-        <div className="grid grid-cols-2 gap-2">
-          {(Object.keys(STATE_LABELS) as ItemState[]).map((s) => (
+        <div className="grid gap-2" role="radiogroup" aria-label="Estado">
+          {STATES.map((s) => (
             <button
               type="button"
               key={s}
+              role="radio"
+              aria-checked={itemState === s}
               onClick={() => setItemState(s)}
-              className={`btn ${itemState === s ? "bg-emerald-600 text-white" : "bg-zinc-100 dark:bg-zinc-800"}`}
+              className={`flex flex-col items-start gap-0.5 rounded-lg px-4 py-2.5 text-left transition ${
+                itemState === s ? "bg-ink text-paper" : "bg-zinc-100 dark:bg-zinc-800"
+              }`}
             >
-              {STATE_LABELS[s]}
+              <span className="font-semibold">{STATE_LABELS[s]}</span>
+              <span className={`text-xs ${itemState === s ? "opacity-70" : "text-zinc-500"}`}>{STATE_HINTS[s]}</span>
             </button>
           ))}
         </div>
@@ -213,7 +195,7 @@ export function ItemForm({ catalog, item }: { catalog: Catalog; item?: ItemOverv
                   defaultChecked={item?.listed_platform_ids.includes(p.id)}
                   className="peer sr-only"
                 />
-                <span className="chip bg-zinc-100 font-normal peer-checked:bg-sky-600 peer-checked:text-white dark:bg-zinc-800">
+                <span className="chip bg-zinc-100 font-normal peer-checked:bg-ink peer-checked:text-paper dark:bg-zinc-800">
                   {p.name}
                 </span>
               </label>

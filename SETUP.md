@@ -29,7 +29,7 @@ Demora cerca de 15 minutos. Faz os passos pela ordem.
 4. Carrega em **Run** (canto inferior direito).
 5. Deve aparecer **"Success. No rows returned"**. Se aparecer um erro, copia a mensagem e envia-ma.
 
-> Só precisas de fazer isto **uma vez**.
+> Só precisas de fazer isto **uma vez**. Quando houver atualizações à base de dados, vê a secção [Atualizar a base de dados](#atualizar-a-base-de-dados) no fim.
 
 ### 1.3 Simplificar o registo (recomendado)
 Como a app é só para ti, não precisas de confirmar o email:
@@ -68,13 +68,16 @@ Como a app é só para ti, não precisas de confirmar o email:
 ### 2.1 Dizer ao Supabase qual é o endereço da app
 1. No Supabase: **Authentication** → **URL Configuration**.
 2. Em **Site URL**, cola o endereço da Vercel e guarda.
+3. Mais abaixo, em **Redirect URLs**, carrega em **Add URL**, escreve o endereço da Vercel seguido de `/**`
+   (ex: `https://app-stock-tau.vercel.app/**`) e guarda. Isto permite que os links de confirmar conta e de
+   recuperar a palavra-passe voltem para a tua app.
 
 ---
 
 ## Parte 3 — Usar no telemóvel
 
 1. Abre o endereço da app no telemóvel.
-2. Carrega em **Ainda não tens conta? Criar conta**, põe o teu email e uma palavra-passe (mínimo 8 caracteres).
+2. Carrega em **Criar conta**, põe o teu email e uma palavra-passe (mínimo 8 caracteres).
 3. Instala a app no ecrã principal:
    - **iPhone (Safari)**: botão **Partilhar** → **Adicionar ao ecrã principal**.
    - **Android (Chrome)**: menu **⋮** → **Instalar app** (ou "Adicionar ao ecrã principal").
@@ -85,6 +88,25 @@ Depois de criares a tua conta, impede que outras pessoas criem contas na tua app
 2. **Desliga** a opção **Allow new users to sign up** e guarda.
 
 Mesmo que alguém criasse uma conta, nunca veria os teus dados (cada conta só vê o que é seu), mas assim fica tudo mais arrumado.
+
+---
+
+## Atualizar a base de dados
+
+Algumas melhorias precisam de mudar a base de dados. Cada uma vem num ficheiro novo em
+[`supabase/migrations/`](supabase/migrations/), numerado por ordem. Para cada ficheiro novo:
+
+1. Supabase → **SQL Editor** → **+ New query**.
+2. Copia o conteúdo do ficheiro, cola e carrega em **Run**.
+3. Deve aparecer **"Success. No rows returned"**.
+
+Corre o SQL **antes** de aceitares o PR que o traz, para a app nova não arrancar com a base de dados antiga.
+
+| Ficheiro | O que muda |
+| --- | --- |
+| `0001_init.sql` | Cria todas as tabelas (já feito na configuração inicial) |
+| `0002_estado_unico.sql` | Junta condição e estado num só campo, com os níveis da Vinted |
+| `0003_catalogo_fotos.sql` | Fotos no catálogo (armazenamento privado) e juntar duplicados |
 
 ---
 
