@@ -1,3 +1,63 @@
 # App Stock
 
-Gestão de stock e rentabilidade para revenda.
+Gestão de stock e rentabilidade para revenda de artigos novos e em segunda mão (Vinted, OLX, Wallapop, Facebook Marketplace…).
+Pensada para o telemóvel primeiro e instalável como app (PWA).
+
+👉 **Para pôr a app a funcionar, segue o [guia de configuração](SETUP.md).**
+
+## O que já faz (Fase 1, semana 1)
+
+- **Adicionar ao stock** com marca → modelo → variante, categoria, condição (Novo / Segunda mão), estado (Novo, Como novo, Usado, Com defeito), preço e data de compra, onde compraste e onde está anunciado.
+- Marcas, modelos e variantes são **reaproveitados automaticamente** (escrever "osprey" ou "Osprey " dá a mesma marca), para os históricos e médias baterem certo.
+- **Marcar como vendido** com preço, taxas e portes, e ver o **lucro líquido** e a margem antes de confirmar.
+- **Editar**, anular uma venda ou apagar um artigo.
+- **Filtros**: em stock / vendidos / todos, categoria, plataforma (compra, anúncio ou venda) e pesquisa por texto.
+- Resumo no topo: artigos em stock e valor investido, lucro do mês e lucro total.
+- **Histórico por modelo**: todas as unidades de um modelo com compra média, venda média, lucro e margem médios.
+
+## Próximos passos (resto da Fase 1)
+
+- Gráficos de preço médio de compra vs. venda ao longo do tempo.
+- Simulador de compra ("com base no teu histórico, este artigo dá-te X% de margem").
+- Gerir plataformas e categorias (renomear, juntar duplicados).
+
+## Tecnologia
+
+- [Next.js](https://nextjs.org) 16 (App Router, Server Actions) + Tailwind CSS 4
+- [Supabase](https://supabase.com) (Postgres + autenticação, com Row Level Security)
+- Alojamento na [Vercel](https://vercel.com)
+
+### Estrutura
+
+```
+supabase/migrations/0001_init.sql   modelo de dados (tabelas, vista item_overview, RLS)
+src/proxy.ts                        renova a sessão e protege as páginas
+src/app/actions.ts                  guardar artigo, vender, anular, apagar
+src/app/(app)/                      páginas da app (stock, artigo, modelo)
+src/app/login/                      entrar / criar conta
+src/components/                     formulários, filtros, cartões
+```
+
+### Modelo de dados
+
+```
+categories ─┐
+brands ── models ── variants
+              │
+            items ──< item_listings >── platforms
+              │                            │
+            sales ─────────────────────────┘
+```
+
+- `items` é cada unidade física comprada; `sales` guarda a venda (preço, taxas, portes).
+- A vista `item_overview` junta tudo e calcula `net_profit = preço − taxas − portes − custo`.
+- Um trigger mantém `items.status` (`em_stock` / `vendido`) sincronizado com `sales`.
+- Plataformas predefinidas: Vinted, OLX, Wallapop, Facebook Marketplace, Feira / Loja física, Outra.
+
+### Desenvolvimento
+
+```bash
+cp .env.example .env.local
+npm install
+npm run dev
+```
