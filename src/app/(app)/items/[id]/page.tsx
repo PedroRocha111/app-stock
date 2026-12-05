@@ -97,7 +97,7 @@ export default async function ItemPage({ params }: PageProps<"/items/[id]">) {
         {item.notes && <p className="mt-3 text-sm whitespace-pre-wrap text-zinc-600 dark:text-zinc-400">{item.notes}</p>}
       </section>
 
-      <Link href={`/models/${item.model_id}`} className="card flex items-center justify-between">
+      <Link href={`/catalogo/modelo/${item.model_id}`} className="card flex items-center justify-between">
         <span>
           <span className="block font-semibold">Histórico deste modelo</span>
           <span className="text-sm text-zinc-500">Todas as unidades de {item.brand_name} {item.model_name}</span>
