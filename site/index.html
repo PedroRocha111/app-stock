@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Builder para empresas</title>
+<meta name="claude:search" content="Site de apresentação do Stock Builder, software de gestão de stock e rentabilidade para revenda de artigos novos e usados, pensado para lojas e revendedores. Mostra um painel animado com vendas e lucro por mês, um simulador de compra interativo, funcionalidades para equipas, planos e um formulário para pedir demonstração. Estética preto e branco mecânica, com verde e vermelho para lucro e prejuízo. Landing page B2B, página de produto SaaS.">
+<meta name="description" content="Stock Builder: gestão de stock e lucro por artigo para lojas de usados, eletrónica e revendedores. Sabe o que tens, quanto custou e quanto ganhaste em cada venda.">
+<!-- Configuração: endereço da app (botões Entrar / Criar conta) e email que recebe os pedidos de demonstração. -->
+<meta name="sb:app-url" content="https://app-stock.vercel.app">
+<meta name="sb:contact-email" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: a confident B2B product site, mechanical and exact, no fluff
+   IDEA   a workshop ledger: every unit stamped, every sale weighed in euros, black ink on white steel
+   PICTURE the product itself, live: a dashboard whose sales feed ticks and profit bars grow, phone beside it
+   COLOUR black and white like the brand; green for profit and red for loss are the only colours
+   TYPE   Geist 900 for display (the STOCK wordmark), Geist for text, Geist Mono only for figures in the logo
+   LAYOUT black hero band: title row across the top, dashboard full width beneath; bands alternate white / paper / black */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0a0a);--paper:light-dark(#f2f2f0,#111111);--card:light-dark(#ffffff,#161616);--ink:light-dark(#0a0a0a,#f2f2f0);--mute:light-dark(#5d5d5a,#a3a3a0);--line:light-dark(#e2e2de,#2a2a2a);--up:light-dark(#0a8a4e,#2ecc80);--down:light-dark(#e0174f,#ff4d7a);--upbg:light-dark(#e4f5ec,#0f2a1d);--downbg:light-dark(#fde7ee,#2c1019)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,svg{max-width:100%}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,72px);font-weight:900}
+h2{font-size:clamp(32px,4.2vw,50px);font-weight:900}
+h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:1240px;margin-inline:auto}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.dark{background:#0a0a0a;color:#f2f2f0;--card:#161616;--line:#2a2a2a;--mute:#a3a3a0;--ink:#f2f2f0;--up:#2ecc80;--down:#ff4d7a;--upbg:#0f2a1d;--downbg:#2c1019;color-scheme:dark}
+.paper{background:var(--paper)}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:60ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font:600 16px/1 Geist,sans-serif;text-decoration:none;border:2px solid currentColor;cursor:pointer;transition:transform .15s,opacity .15s;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--up);outline-offset:2px}
+.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dark .solid,.nav .solid{background:#f2f2f0;color:#0a0a0a;border-color:#f2f2f0}
+.solid:hover{opacity:.88}
+.ghost{background:transparent}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;border:1.5px dashed currentColor;white-space:nowrap}
+.tag.live{border-style:solid;color:var(--up)}
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:#0a0a0a;color:#f2f2f0;border-bottom:1px solid #222}
+.nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px;padding-inline:max(5vw,16px)}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:38px;height:38px}
+.wm{display:inline-flex;flex-direction:column;line-height:.95}
+.wm b{font-weight:900;font-size:19px;letter-spacing:.02em}
+.wm i{font:700 12.5px "Geist Mono",ui-monospace,monospace;letter-spacing:.34em;font-style:normal}
+.links{display:flex;gap:22px;margin-left:auto;font-size:15px}
+.links a{text-decoration:none;opacity:.8}
+.links a:hover{opacity:1}
+.nav .btn{min-height:42px;padding:0 16px;font-size:15px}
+.navcta{display:flex;gap:10px}
+/* hero */
+.hero{padding-bottom:0}
+.htop{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px 56px;align-items:end}
+.htop .lead{color:#c9c9c6;margin-top:20px}
+.hcta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hfacts{display:grid;gap:14px;font-size:15px;color:#c9c9c6;border-left:2px solid #333;padding-left:22px}
+.hfacts strong{display:block;color:#fff;font-size:17px}
+.stage{position:relative;margin-top:clamp(40px,5vw,64px);padding-bottom:clamp(28px,4vw,56px)}
+.win{background:#f2f2f0;color:#0a0a0a;border-radius:14px 14px 0 0;box-shadow:0 0 0 1px #2a2a2a;overflow:hidden;color-scheme:light;--card:#fff;--line:#e2e2de;--mute:#5d5d5a;--up:#0a8a4e;--down:#e0174f;--ink:#0a0a0a}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#e6e6e2;font-size:13px;color:#5d5d5a}
+.bar i{width:11px;height:11px;border-radius:50%;background:#c9c9c4}
+.bar span{margin-left:10px;background:#fff;border-radius:6px;padding:3px 12px}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:470px}
+.side{background:#0a0a0a;color:#f2f2f0;padding:18px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.side .logo{margin-bottom:18px}
+.side .logo svg{width:30px;height:30px}
+.side .wm b{font-size:15px}.side .wm i{font-size:10px}
+.side a{padding:9px 12px;border-radius:8px;text-decoration:none;color:#bdbdb9}
+.side a.on{background:#f2f2f0;color:#0a0a0a;font-weight:600}
+.main{padding:20px;display:grid;gap:14px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-content:start}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.k{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 0 0 1px #e2e2de}
+.k small{display:block;font-size:13px;color:#5d5d5a}
+.k b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.k em{font-style:normal;font-size:13px;color:#5d5d5a}
+.pane{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 0 0 1px #e2e2de}
+.pane h4{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.pane h4 span{font-weight:400;color:#5d5d5a;font-size:13px}
+.chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:220px;align-items:stretch}
+.col{display:grid;grid-template-rows:3fr 1fr auto;font-size:11px;color:#5d5d5a;text-align:center}
+.col .p,.col .n{position:relative}
+.col .p{border-bottom:1px solid #d4d4d0}
+.col .p i,.col .n i{position:absolute;left:12%;right:12%;border-radius:3px;transition:height 1s cubic-bezier(.2,.8,.2,1)}
+.col .p i{bottom:0;background:var(--up);height:0}
+.col .n i{top:0;background:var(--down);height:0}
+.col.now .p i{outline:2px solid #0a0a0a;outline-offset:2px}
+.col u{text-decoration:none;padding-top:4px}
+.feed{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:8px 10px;border-radius:8px;background:#f7f7f5;animation:in .5s ease both}
+.feed .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:16px}
+.feed .s .ic{background:var(--upbg);color:var(--up)}
+.feed .e .ic{background:#0a0a0a;color:#fff}
+.feed p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed small{display:block;color:#5d5d5a;font-size:12.5px}
+.feed b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.feed .s b{color:var(--up)}
+@keyframes in{from{opacity:0;transform:translateY(-8px)}}
+.phone{position:absolute;right:0;bottom:0;width:232px;background:#0a0a0a;border-radius:34px;padding:10px;box-shadow:0 0 0 2px #333,0 30px 60px rgba(0,0,0,.45)}
+.scr{background:#f2f2f0;color:#0a0a0a;border-radius:26px;padding:16px 14px 14px;display:grid;gap:10px;color-scheme:light}
+.scr .notch{width:70px;height:18px;background:#0a0a0a;border-radius:0 0 12px 12px;margin:-16px auto 0}
+.scr h5{margin:0;font-size:18px;font-weight:800}
+.fld{background:#fff;border-radius:10px;padding:9px 12px;font-size:13px;box-shadow:0 0 0 1px #e2e2de}
+.fld small{display:block;color:#5d5d5a;font-size:11.5px}
+.fld b{font-size:17px}
+.res{background:#0a0a0a;color:#fff;border-radius:12px;padding:12px}
+.res b{display:block;font-size:30px;color:#2ecc80;font-weight:900;letter-spacing:-.02em}
+.res small{font-size:12px;color:#bdbdb9}
+.sample{font-size:13px;color:#8d8d89;margin-top:12px}
+/* platforms */
+.plats{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;justify-content:space-between}
+.plats p{color:var(--mute);max-width:30ch}
+.plats ul{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
+.plats li{font-weight:700;font-size:17px;padding:10px 16px;border:2px solid var(--ink);border-radius:10px;white-space:nowrap}
+/* route */
+.head2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px;align-items:end;margin-bottom:48px}
+.route{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.route::before{content:"";position:absolute;left:5%;right:5%;top:31px;height:8px;background:var(--ink);border-radius:4px}
+.route li{position:relative;display:grid;gap:10px;align-content:start}
+.stop{width:70px;height:70px;border-radius:50%;background:var(--bg);border:8px solid var(--ink);display:grid;place-items:center}
+.stop svg{width:28px;height:28px}
+.paper .stop{background:var(--paper)}
+.route p{color:var(--mute);font-size:15px}
+.route .tag{justify-self:start}
+/* features */
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.f{background:var(--card);border-radius:14px;padding:22px;box-shadow:0 0 0 1px var(--line);display:grid;gap:12px;align-content:start}
+.f.wide{grid-column:span 2}
+.f p{color:var(--mute)}
+.f>.tag,.road .tag{justify-self:start}
+.mini{background:var(--paper);border-radius:10px;padding:12px;font-size:14px;display:grid;gap:6px}
+.row{display:flex;justify-content:space-between;gap:12px}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--up)}.down{color:var(--down)}
+.spark{height:90px}
+.tree{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:600}
+.tree span{background:var(--card);box-shadow:0 0 0 1px var(--line);border-radius:8px;padding:6px 10px}
+/* simulator */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:stretch}
+.ctl{background:var(--card);border-radius:14px;padding:24px;box-shadow:0 0 0 1px var(--line);display:grid;gap:18px;align-content:start}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+select,input,textarea{font:16px Geist,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.price{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:12px;align-items:center}
+input[type=range]{-webkit-appearance:none;appearance:none;padding:0;border:0;height:44px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--bg);border:6px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bg);border:6px solid var(--ink)}
+.hist{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.out{border-radius:14px;padding:clamp(22px,3vw,34px);display:grid;gap:18px;align-content:start;background:#0a0a0a;color:#f2f2f0}
+.out .big{font-size:clamp(64px,9vw,112px);font-weight:900;letter-spacing:-.04em;line-height:.9;font-variant-numeric:tabular-nums}
+.verdict{font-size:22px;font-weight:700}
+.gauge{position:relative;height:56px;border-radius:10px;background:#1d1d1d;overflow:hidden}
+.gauge i{position:absolute;inset:0 auto 0 0;background:#2ecc80;transition:width .35s,background .35s}
+.gauge u{position:absolute;top:0;bottom:0;width:3px;background:#fff}
+.gl{display:flex;justify-content:space-between;font-size:14px;color:#bdbdb9;gap:12px}
+.gl b{color:#fff;white-space:nowrap}
+.math{font-size:14px;color:#a3a3a0;border-top:1px solid #2a2a2a;padding-top:14px;display:grid;gap:4px}
+/* segments */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.tabs button{font:600 16px Geist,sans-serif;min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;align-items:start}
+.seg ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.seg ul li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+.seg ul li::before{content:"";width:20px;height:20px;margin-top:3px;border-radius:5px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M0 0h20v20H0z M5 10l3.5 3.5L15 7' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E")}
+.day{background:var(--card);box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:22px;display:grid;gap:12px}
+.day h3{font-size:17px}
+.day ol{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--mute)}
+/* empresas */
+.biz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.biz .f{background:#161616;box-shadow:0 0 0 1px #2a2a2a}
+.biz .f p{color:#a3a3a0}
+.perm{width:100%;border-collapse:collapse;font-size:15px}
+.perm th,.perm td{padding:10px 8px;border-bottom:1px solid #2a2a2a;text-align:left}
+.perm th:not(:first-child),.perm td:not(:first-child){text-align:center;width:22%}
+.perm thead th{font-size:13px;color:#a3a3a0;font-weight:600}
+.y{color:#2ecc80;font-weight:800}.n{color:#555}
+.split{display:grid;gap:10px}
+.split .seg2{display:flex;height:44px;border-radius:10px;overflow:hidden;font-weight:700;font-size:14px}
+.split .seg2 span{display:grid;place-items:center;white-space:nowrap}
+.season{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:110px}
+.season i{background:#3a3a3a;border-radius:3px 3px 0 0}
+.season i.hi{background:#2ecc80}
+.ocr{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center}
+.box{aspect-ratio:3/4;border-radius:12px;background:#222;position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px #3a3a3a}
+.box b{position:absolute;left:10%;right:10%;height:3px;background:#2ecc80;top:20%;animation:scan 2.4s ease-in-out infinite alternate;box-shadow:0 0 12px #2ecc80}
+.box s{position:absolute;left:14%;right:14%;height:6px;background:#555;border-radius:2px;text-decoration:none}
+@keyframes scan{to{top:78%}}
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;list-style:none;margin:0;padding:0}
+.road>li{padding:24px 24px 24px 0;border-top:8px solid var(--line);display:grid;gap:10px;align-content:start}
+.road>li.on{border-top-color:var(--ink)}
+.road>li+li{padding-left:24px}
+.road p{color:var(--mute)}
+.road ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px;display:grid;gap:4px}
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.plan{background:var(--card);box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:26px;display:grid;gap:16px;grid-template-rows:auto auto 1fr auto}
+.plan.pick{background:#0a0a0a;color:#f2f2f0;box-shadow:none;--mute:#a3a3a0;--ink:#f2f2f0;--bg:#0a0a0a}
+.plan p{color:var(--mute)}
+.plan ul{margin:0;padding-left:18px;display:grid;gap:6px;align-content:start}
+.plan .btn{width:100%}
+/* faq + contact */
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px 56px}
+details{border-bottom:1.5px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";font-size:24px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{color:var(--mute);padding-bottom:14px;max-width:62ch}
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px 64px;align-items:start}
+.contact .lead{color:#c9c9c6;margin-top:18px}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;background:#161616;border-radius:14px;padding:24px;box-shadow:0 0 0 1px #2a2a2a}
+form .full{grid-column:1/-1}
+form input,form select,form textarea{background:#0a0a0a;border-color:#333;color:#f2f2f0}
+.ok{grid-column:1/-1;border-radius:10px;padding:14px;background:#0f2a1d;color:#bff0d6;font-size:15px}
+.ok[hidden]{display:none}
+.err{color:#ff4d7a;font-size:14px;grid-column:1/-1}
+.cl{display:grid;gap:14px;margin-top:28px;color:#c9c9c6}
+.cl div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+.cl svg{width:22px;height:22px;margin-top:2px}
+footer{border-top:1px solid #222}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:18px;font-size:15px;color:#a3a3a0}
+footer small{color:#8d8d89;font-size:14px}
+@media(min-width:1001px){.win{margin-right:170px}}
+@media(max-width:1000px){.links{display:none}.phone{display:none}.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.f.wide{grid-column:1/-1}.plans{grid-template-columns:minmax(0,1fr)}.plan{grid-template-rows:auto}}
+@media(max-width:860px){.htop,.head2,.sim,.seg,.biz,.faq,.contact{grid-template-columns:minmax(0,1fr)}.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.main{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.route{grid-template-columns:minmax(0,1fr);gap:26px}.route::before{left:31px;right:auto;top:10px;bottom:10px;width:8px;height:auto}.route li{grid-template-columns:70px minmax(0,1fr);column-gap:18px}.route li>*:not(.stop){grid-column:2}.route .stop{grid-row:1/span 3}.road{grid-template-columns:minmax(0,1fr)}.road>li,.road>li+li{padding:20px 0}}
+@media(max-width:600px){.navcta .ghost{display:none}.feats{grid-template-columns:minmax(0,1fr)}.chart{height:170px;gap:3px}.col u{font-size:10px}form{grid-template-columns:minmax(0,1fr)}.price{grid-template-columns:minmax(0,1fr) 110px}.k b{font-size:20px}.wm b{font-size:16px}.logo svg{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#topo" aria-label="Stock Builder, início"><span class="mk"></span><span class="wm"><b>STOCK</b><i>BUILDER</i></span></a>
+    <nav class="links" aria-label="Secções">
+      <a href="#produto">Produto</a><a href="#simulador">Simulador</a><a href="#empresas">Empresas</a><a href="#planos">Planos</a><a href="#perguntas">Perguntas</a>
+    </nav>
+    <div class="navcta"><a class="btn ghost" data-app="/login" href="#">Entrar</a><a class="btn solid" href="#contacto">Pedir demonstração</a></div>
+  </div>
+</header>
+
+<main id="topo">
+<section class="band dark hero">
+  <div class="wrap">
+    <div class="htop">
+      <div>
+        <h1>Sabe quanto ganhas em cada artigo que vendes.</h1>
+        <p class="lead">O Stock Builder junta o stock, as compras e as vendas de todas as plataformas num só sítio, e calcula o lucro líquido de cada unidade. Feito para lojas de usados, lojas de telemóveis e revendedores que querem decidir com números.</p>
+        <div class="hcta"><a class="btn solid" href="#contacto">Pedir demonstração</a><a class="btn ghost" data-app="/criar-conta" href="#">Experimentar grátis</a></div>
+      </div>
+      <div class="hfacts">
+        <div><strong>Lucro real, não estimado</strong>Preço de venda menos taxas, portes e custo de compra.</div>
+        <div><strong>Antes de comprar, a margem</strong>O simulador cruza o preço pedido com o teu histórico.</div>
+        <div><strong>No telemóvel e no computador</strong>Instala-se como app, sem passar pela loja de apps.</div>
+      </div>
+    </div>
+
+    <div class="stage" aria-label="Exemplo do painel do Stock Builder">
+      <div class="win">
+        <div class="bar"><i></i><i></i><i></i><span>Stock Builder · Finanças</span></div>
+        <div class="app">
+          <aside class="side">
+            <span class="logo"><span class="mk"></span><span class="wm"><b>STOCK</b><i>BUILDER</i></span></span>
+            <a>Stock</a><a>Vendas</a><a class="on">Finanças</a><a>Catálogo</a><a>Simulador</a>
+          </aside>
+          <div class="main">
+            <div class="kpis">
+              <div class="k"><small>Em stock</small><b id="kStock">148</b><em>23 480 € investidos</em></div>
+              <div class="k"><small>Lucro este mês</small><b class="up" id="kMes">3 215 €</b><em id="kVendas">41 vendas</em></div>
+              <div class="k"><small>Margem média</small><b>27%</b><em>sobre o custo</em></div>
+              <div class="k"><small>Parados há +60 dias</small><b>9</b><em>1 870 € empatados</em></div>
+            </div>
+            <div class="pane"><h4>Lucro líquido por mês <span>2026</span></h4><div class="chart" id="chart"></div></div>
+            <div class="pane"><h4>Movimentos <span>agora</span></h4><ul class="feed" id="feed"></ul></div>
+          </div>
+        </div>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="scr">
+          <div class="notch"></div>
+          <h5>Simular compra</h5>
+          <div class="fld"><small>Artigo</small>Apple iPhone 13 · 128 GB</div>
+          <div class="fld"><small>Pedem-te</small><b>290 €</b></div>
+          <div class="res"><small>Margem estimada</small><b>+36%</b><small>Com base em 11 vendas. Paga no máximo 304 € para ganhares 30%.</small></div>
+        </div>
+      </div>
+      <p class="sample">Dados de exemplo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-label="Plataformas">
+  <div class="wrap plats">
+    <p>Regista onde compraste e onde anunciaste cada artigo, e compara o que rende mais em cada plataforma.</p>
+    <ul><li>Vinted</li><li>OLX</li><li>Wallapop</li><li>Facebook Marketplace</li><li>Feira / loja física</li></ul>
+  </div>
+</section>
+
+<section class="band paper" id="produto">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Do balcão ao relatório, cada unidade tem rasto.</h2>
+      <p class="lead">Cada artigo físico entra com o seu custo e sai com o seu lucro. Pelo meio, o Stock Builder sabe onde está anunciado e há quanto tempo está parado.</p>
+    </div>
+    <ol class="route" id="route"></ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="head2">
+      <h2>As contas que fazias à mão, feitas sozinhas.</h2>
+      <p class="lead">Tudo o que aparece aqui já funciona hoje na app.</p>
+    </div>
+    <div class="feats">
+      <article class="f wide">
+        <h3>Catálogo agrupado por marca, modelo e variante</h3>
+        <p>"iPhone 13 128gb" e "Apple iPhone 13 preto 128" são o mesmo artigo. O catálogo junta duplicados e mostra, por modelo, o preço médio de compra contra o de venda, mês a mês.</p>
+        <div class="mini"><div class="tree"><span>Apple</span>›<span>iPhone 13</span>›<span>128 GB</span></div><div class="spark fig" id="spark"></div><div class="row"><span><b>━</b> venda média <b class="up">395 €</b></span><span><b>┄</b> compra média <b>262 €</b></span></div></div>
+      </article>
+      <article class="f">
+        <h3>Venda com lucro líquido</h3>
+        <p>Ao marcar como vendido, vês o lucro antes de confirmar.</p>
+        <div class="mini"><div class="row"><span>Preço de venda</span><b>420,00 €</b></div><div class="row"><span>Taxas da plataforma</span><b>−18,90 €</b></div><div class="row"><span>Portes</span><b>−6,50 €</b></div><div class="row"><span>Custo de compra</span><b>−280,00 €</b></div><div class="row" style="border-top:1.5px solid var(--line);padding-top:6px"><span><b>Lucro líquido</b></span><b class="up">+114,60 €</b></div></div>
+      </article>
+      <article class="f">
+        <h3>Stock parado à vista</h3>
+        <p>Os artigos com mais de 60 dias aparecem sozinhos, com o dinheiro que estão a prender.</p>
+        <div class="mini"><div class="row"><span>Osprey Talon 22</span><b>98 dias · 40 €</b></div><div class="row"><span>Apple iPhone 12</span><b>74 dias · 210 €</b></div><div class="row"><span>Nintendo Switch OLED</span><b>63 dias · 180 €</b></div></div>
+      </article>
+      <article class="f">
+        <h3>Finanças com filtros</h3>
+        <p>Lucro por mês e por dia, faturado, investido, tempo médio até vender e os modelos que mais rendem, por ano, categoria ou plataforma.</p>
+      </article>
+      <article class="f">
+        <h3>Exportar para Excel</h3>
+        <p>Descarrega todos os artigos num ficheiro que o Excel e o contabilista abrem diretamente. Serve também de cópia de segurança.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="simulador">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Antes de fechar negócio, vê a margem.</h2>
+      <p class="lead">Escreve quanto te pedem pelo artigo. O simulador compara com o que já vendeste desse modelo e diz-te se compensa. Experimenta.</p>
+    </div>
+    <div class="sim">
+      <div class="ctl">
+        <label for="simItem">Artigo
+          <select id="simItem"></select>
+        </label>
+        <label for="simPrice">Quanto te pedem
+          <span class="price"><input type="range" id="simRange" min="10" max="600" step="5" aria-label="Preço pedido"><input type="number" id="simPrice" min="1" step="1" inputmode="decimal"></span>
+        </label>
+        <div class="hist" id="simHist"></div>
+        <p class="sample" style="margin:0">Histórico de exemplo. Na app usa as tuas vendas: variante, depois modelo, depois marca.</p>
+      </div>
+      <div class="out" aria-live="polite">
+        <span>Margem estimada</span>
+        <div class="big" id="simPct">+36%</div>
+        <div class="verdict" id="simVerdict"></div>
+        <div>
+          <div class="gauge"><i id="simBar"></i><u id="simMark"></u></div>
+          <div class="gl" style="margin-top:8px"><span>Pedem <b id="simAsk"></b></span><span>Máximo para 30% <b id="simMax"></b></span></div>
+        </div>
+        <div class="math" id="simMath"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Pensado para quem compra e revende.</h2>
+      <p class="lead">Do revendedor que trabalha sozinho à loja com balcão e funcionários.</p>
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="seg" id="seg" role="tabpanel"></div>
+  </div>
+</section>
+
+<section class="band dark" id="empresas">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Uma conta para a empresa, um acesso para cada pessoa.</h2>
+      <p class="lead" style="color:#c9c9c6">A componente empresarial está em desenvolvimento. Estas são as funcionalidades a caminho; quem pedir demonstração agora ajuda a definir a ordem.</p>
+    </div>
+    <div class="biz">
+      <article class="f">
+        <span class="tag">Em desenvolvimento</span>
+        <h3>Permissões por função</h3>
+        <p>Sócios, funcionários de balcão e contabilista, cada um vê o que precisa.</p>
+        <div class="scroll"><table class="perm"><thead><tr><th>Pode</th><th>Sócio</th><th>Balcão</th><th>Contabilista</th></tr></thead><tbody id="perm"></tbody></table></div>
+      </article>
+      <article class="f">
+        <span class="tag">Em desenvolvimento</span>
+        <h3>Captura por câmara</h3>
+        <div class="ocr"><div class="box" aria-hidden="true"><s style="top:30%"></s><s style="top:45%;right:30%"></s><s style="top:60%"></s><b></b></div>
+        <p>Tira uma foto à caixa ou à etiqueta de um telemóvel e o sistema lê o IMEI, o número de série ou o código de barras (EAN), e preenche a ficha do artigo sem escrever.</p></div>
+      </article>
+      <article class="f">
+        <span class="tag">Em desenvolvimento</span>
+        <h3>Stock comprado em sociedade</h3>
+        <p>Quando o lote é comprado a meias, o lucro de cada venda é dividido na proporção do investimento de cada sócio.</p>
+        <div class="split"><div class="seg2"><span style="width:60%;background:#f2f2f0;color:#0a0a0a">Sócio A · 60%</span><span style="width:40%;background:#2ecc80;color:#0a0a0a">Sócio B · 40%</span></div><div class="row" style="color:#a3a3a0;font-size:14px"><span>Lote de 12 telemóveis · 3 000 € investidos</span><span>exemplo</span></div></div>
+      </article>
+      <article class="f">
+        <span class="tag">Em desenvolvimento</span>
+        <h3>Relatórios e sazonalidade</h3>
+        <p>Relatórios mensais e anuais automáticos, e alertas de época: quando um artigo costuma vender mais, sabes antes de comprar.</p>
+        <div class="season" id="season" aria-label="Exemplo de vendas por mês, com novembro e dezembro em destaque"></div>
+        <div class="row" style="color:#a3a3a0;font-size:14px"><span>Jan</span><span>Consolas · vendas por mês (exemplo)</span><span>Dez</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Onde estamos e para onde vamos.</h2>
+      <p class="lead">O Stock Builder nasceu para gerir o stock de um revendedor real. Cresce agora para lojas e equipas.</p>
+    </div>
+    <ol class="road">
+      <li class="on"><span class="tag live">Disponível</span><h3>Gestão e rentabilidade</h3><p>Para revendedores e pequenas lojas.</p><ul><li>Stock por marca, modelo e variante</li><li>Lucro líquido por venda</li><li>Finanças, catálogo e simulador</li><li>Exportação para Excel</li></ul></li>
+      <li><span class="tag">A seguir</span><h3>Dados de mercado</h3><p>Com volume, preços de referência partilhados de forma anónima.</p><ul><li>Médias de preço por artigo</li><li>Modo velocidade: vender em 24 a 48 horas</li><li>Modo lucro máximo: o teto que o mercado paga</li></ul></li>
+      <li><span class="tag">Em desenvolvimento</span><h3>Empresas</h3><p>Subscrição para lojas, stands e retalhistas.</p><ul><li>Contas com vários utilizadores</li><li>Leitura de IMEI e códigos por câmara</li><li>Sociedades e divisão de lucros</li><li>Relatórios automáticos</li></ul></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band paper" id="planos">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Um plano para cada tamanho de negócio.</h2>
+      <p class="lead">Os preços dos planos para empresas ficam definidos no lançamento. Fala connosco e fazemos uma proposta à medida da tua loja.</p>
+    </div>
+    <div class="plans">
+      <article class="plan"><h3>Revendedor</h3><p>Para quem compra e vende sozinho.</p><ul><li>Stock ilimitado</li><li>Lucro por venda e finanças</li><li>Catálogo e simulador</li><li>Exportação para Excel</li></ul><a class="btn solid" data-app="/criar-conta" href="#">Criar conta</a></article>
+      <article class="plan pick"><h3>Loja</h3><p>Para lojas com balcão e funcionários.</p><ul><li>Tudo do plano Revendedor</li><li>Vários utilizadores com permissões</li><li>Leitura de IMEI e códigos</li><li>Relatórios mensais automáticos</li></ul><a class="btn solid" href="#contacto" data-plan="Loja">Pedir proposta</a></article>
+      <article class="plan"><h3>Sociedade</h3><p>Para quem compra stock com sócios ou tem várias lojas.</p><ul><li>Tudo do plano Loja</li><li>Divisão de lucros por sócio</li><li>Sazonalidade e previsões</li><li>Acompanhamento na adesão</li></ul><a class="btn solid" href="#contacto" data-plan="Sociedade">Pedir proposta</a></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="perguntas">
+  <div class="wrap faq">
+    <h2>Perguntas frequentes</h2>
+    <div id="faq"></div>
+  </div>
+</section>
+
+<section class="band dark" id="contacto">
+  <div class="wrap contact">
+    <div>
+      <h2>Vamos pôr o teu stock a dar contas certas.</h2>
+      <p class="lead">Conta-nos como é o teu negócio. Mostramos-te o Stock Builder com artigos parecidos com os teus.</p>
+      <div class="cl">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Demonstração de 20 minutos, online.</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Ajudamos a importar o stock que já tens em Excel.</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Acesso antecipado às funcionalidades para empresas.</span></div>
+      </div>
+    </div>
+    <form id="form" novalidate>
+      <label for="fNome">Nome<input id="fNome" name="nome" autocomplete="name" required></label>
+      <label for="fEmpresa">Empresa<input id="fEmpresa" name="empresa" autocomplete="organization"></label>
+      <label for="fEmail">Email<input id="fEmail" name="email" type="email" autocomplete="email" required></label>
+      <label for="fTel">Telefone<input id="fTel" name="telefone" type="tel" autocomplete="tel"></label>
+      <label class="full" for="fTipo">Tipo de negócio<select id="fTipo" name="tipo"><option>Revendedor independente</option><option>Loja de artigos usados</option><option>Loja de telemóveis e eletrónica</option><option>Stand ou retalho</option><option>Outro</option></select></label>
+      <label class="full" for="fMsg">Mensagem<textarea id="fMsg" name="mensagem" placeholder="Quantos artigos tens em stock, onde vendes, quantas pessoas trabalham contigo…"></textarea></label>
+      <p class="err" id="fErr" hidden></p>
+      <button class="btn solid full" type="submit">Pedir demonstração</button>
+      <p class="ok" id="fOk" hidden></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="band dark" style="padding-block:36px">
+  <div class="wrap">
+    <a class="logo" href="#topo" aria-label="Stock Builder, início"><span class="mk"></span><span class="wm"><b>STOCK</b><i>BUILDER</i></span></a>
+    <nav aria-label="Rodapé"><a data-app="/login" href="#">Entrar</a><a data-app="/criar-conta" href="#">Criar conta</a><a data-app="/privacidade" href="#">Privacidade</a><a data-app="/termos" href="#">Termos</a><a data-app="/cookies" href="#">Cookies</a></nav>
+    <small>© 2026 Stock Builder</small>
+  </div>
+</footer>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const eur = (v, d = 0) => v.toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/ | /g, " ") + " €";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Logótipo (o mesmo de src/components/logo.tsx) */
+const ARM = "M10,178 L160,178 C184,178 194,162 190,138 L178,66 C182,42 170,22 146,20 C124,18 110,30 112,46 C113,56 120,62 130,64 L142,108 C138,80 120,62 96,64 C68,66 50,90 42,114 C34,120 20,124 10,126 Z";
+let n = 0;
+document.querySelectorAll(".mk").forEach((el) => {
+  const id = "sb" + n++;
+  el.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="${id}a"><path d="${ARM}"/></clipPath><clipPath id="${id}l"><rect width="100" height="200"/></clipPath></defs><path d="${ARM}" fill="currentColor" clip-path="url(#${id}l)"/><g clip-path="url(#${id}a)" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M100,150 H138 V118 H168 M100,170 H158 V140 M100,96 H122 V70 H158 M132,44 H160"/></g><g clip-path="url(#${id}a)" fill="currentColor"><circle cx="168" cy="118" r="7"/><circle cx="158" cy="140" r="7"/><circle cx="158" cy="70" r="7"/><circle cx="160" cy="44" r="7"/><circle cx="122" cy="96" r="5"/></g><path d="${ARM}" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg>`;
+});
+
+/* Ligações para a app */
+const APP = (document.querySelector('meta[name="sb:app-url"]')?.content || "").replace(/\/$/, "");
+document.querySelectorAll("[data-app]").forEach((a) => { a.href = APP + a.dataset.app; });
+
+/* Gráfico do painel */
+const months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+const profit = [1840, 2120, -380, 2460, 1980, 2710, 3050, -240, 2580, 2890, 3420, 3215];
+const maxP = Math.max(...profit.map(Math.abs));
+const chart = $("#chart");
+chart.innerHTML = profit.map((v, i) => `<div class="col${i === 11 ? " now" : ""}" title="${months[i]}: ${eur(v)}"><div class="p"><i data-h="${v > 0 ? (v / maxP) * 100 : 0}"></i></div><div class="n"><i data-h="${v < 0 ? Math.min(100, (-v / maxP) * 300) : 0}"></i></div><u>${months[i]}</u></div>`).join("");
+requestAnimationFrame(() => setTimeout(() => chart.querySelectorAll("i").forEach((b, i) => { b.style.transitionDelay = (reduce ? 0 : i * 40) + "ms"; b.style.height = b.dataset.h + "%"; }), 120));
+
+/* Movimentos em direto (exemplo) */
+const events = [
+  { s: 1, t: "Apple iPhone 13 · 128 GB", m: "Vendido no OLX", v: 68 },
+  { s: 0, t: "Osprey Talon 22 · Novo com etiqueta", m: "Entrada · Feira", v: 35 },
+  { s: 1, t: "Nintendo Switch OLED", m: "Vendido no Wallapop", v: 54 },
+  { s: 1, t: "Osprey Atmos AG 50L · Muito bom", m: "Vendido na Vinted", v: 41 },
+  { s: 0, t: "Samsung Galaxy S22 · Bom", m: "Entrada · Facebook Marketplace", v: 220 },
+  { s: 1, t: "Sony PlayStation 5 Slim", m: "Vendido na loja", v: 72 },
+  { s: 0, t: "Apple AirPods Pro 2", m: "Entrada · OLX", v: 95 },
+  { s: 1, t: "Apple iPhone 12 · 64 GB", m: "Vendido no OLX", v: 49 },
+];
+const feed = $("#feed");
+let ei = 0, mes = 3215, vendas = 41, stock = 148;
+const row = (e) => `<li class="${e.s ? "s" : "e"}"><span class="ic">${e.s ? "€" : "+"}</span><p>${esc(e.t)}<small>${esc(e.m)}</small></p><b>${e.s ? "+" + eur(e.v) : eur(e.v)}</b></li>`;
+feed.innerHTML = events.slice(0, 4).map(row).join("");
+ei = 4;
+const tick = () => {
+  const e = events[ei++ % events.length];
+  feed.insertAdjacentHTML("afterbegin", row(e));
+  while (feed.children.length > 4) feed.lastElementChild.remove();
+  if (e.s) { mes += e.v; vendas++; stock--; } else stock++;
+  $("#kMes").textContent = eur(mes);
+  $("#kVendas").textContent = vendas + " vendas";
+  $("#kStock").textContent = stock;
+};
+if (!reduce) setInterval(() => { if (!document.hidden) tick(); }, 2800);
+
+/* Percurso */
+const icon = {
+  in: '<path d="M12 3v12M6 9l6 6 6-6M4 21h16"/>',
+  box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/>',
+  tag: '<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  eur: '<path d="M17 6a7 7 0 100 12 M4 10h10 M4 14h10"/>',
+  chart: '<path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/>',
+};
+const stops = [
+  ["in", "Entrada", "Marca, modelo, variante, estado e preço de compra. Na loja, por foto à etiqueta.", "Câmara em desenvolvimento"],
+  ["box", "Stock", "Cada unidade com o seu custo, categoria e há quantos dias está em stock.", ""],
+  ["tag", "Anúncio", "Onde está anunciado: Vinted, OLX, Wallapop, Facebook ou loja.", ""],
+  ["eur", "Venda", "Preço, taxas e portes. O lucro líquido aparece antes de confirmares.", ""],
+  ["chart", "Relatório", "Lucro por mês, margem, tempo até vender e o que mais rende.", ""],
+];
+$("#route").innerHTML = stops.map(([k, h, p, t]) => `<li><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${icon[k]}</svg></span><h3>${h}</h3><p>${p}</p>${t ? `<span class="tag">${t}</span>` : ""}</li>`).join("");
+
+/* Gráfico compra vs venda (catálogo) */
+const sp = $("#spark");
+const buy = [255, 270, 262, 248, 266, 258, 270, 262], sell = [372, 384, 390, 401, 396, 405, 392, 410];
+const drawSpark = () => {
+  const W = sp.clientWidth, H = sp.clientHeight, lo = 235, hi = 420;
+  const pts = (a) => a.map((v, i) => `${(i / (a.length - 1)) * (W - 8) + 4},${H - 4 - ((v - lo) / (hi - lo)) * (H - 8)}`).join(" ");
+  sp.innerHTML = `<svg viewBox="0 0 ${W} ${H}"><polyline points="${pts(sell)}" fill="none" stroke="var(--up)" stroke-width="3" stroke-linejoin="round"/><polyline points="${pts(buy)}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/></svg>`;
+};
+sp.style.cssText = "position:relative;min-height:90px";
+const spObs = new ResizeObserver(drawSpark); spObs.observe(sp);
+
+/* Simulador */
+const items = [
+  { n: "Apple iPhone 13 · 128 GB", net: 395, sold: 11, fees: 24, ask: 290 },
+  { n: "Osprey Atmos AG 50L", net: 118, sold: 12, fees: 9, ask: 95 },
+  { n: "Sony PlayStation 5 Slim", net: 362, sold: 7, fees: 21, ask: 320 },
+  { n: "Nintendo Switch OLED", net: 228, sold: 9, fees: 15, ask: 150 },
+  { n: "Apple AirPods Pro 2", net: 142, sold: 6, fees: 10, ask: 125 },
+];
+const sel = $("#simItem"), rg = $("#simRange"), num = $("#simPrice");
+sel.innerHTML = items.map((it, i) => `<option value="${i}">${esc(it.n)}</option>`).join("");
+const sim = () => {
+  const it = items[sel.value];
+  const ask = Math.max(1, Number(num.value) || 0);
+  const pct = ((it.net - ask) / ask) * 100;
+  const max30 = it.net / 1.3;
+  const good = pct >= 30, ok = pct >= 10;
+  const out = $("#simPct");
+  out.textContent = (pct > 0 ? "+" : "") + Math.round(pct) + "%";
+  out.style.color = pct >= 0 ? "#2ecc80" : "#ff4d7a";
+  $("#simVerdict").textContent = good ? "Bom negócio. Está abaixo do teu máximo." : ok ? "Margem curta. Tenta negociar o preço." : pct >= 0 ? "Quase não compensa." : "Perdes dinheiro a este preço.";
+  const scale = it.net * 1.15;
+  const bar = $("#simBar");
+  bar.style.width = Math.min(100, (ask / scale) * 100) + "%";
+  bar.style.background = good ? "#2ecc80" : ok ? "#e0c341" : "#ff4d7a";
+  $("#simMark").style.left = (max30 / scale) * 100 + "%";
+  $("#simAsk").textContent = eur(ask);
+  $("#simMax").textContent = eur(Math.floor(max30));
+  $("#simHist").innerHTML = `<div class="row"><span>Vendidos deste modelo</span><b>${it.sold}</b></div><div class="row"><span>Venda média, já sem taxas e portes</span><b>${eur(it.net)}</b></div>`;
+  $("#simMath").innerHTML = `<span>Lucro estimado: ${eur(it.net)} − ${eur(ask)} = <b style="color:#fff">${eur(it.net - ask)}</b></span><span>Margem sobre o custo: ${eur(it.net - ask)} ÷ ${eur(ask)}</span>`;
+};
+const setItem = () => { const it = items[sel.value]; rg.max = Math.ceil(it.net * 1.15 / 5) * 5; rg.value = it.ask; num.value = it.ask; sim(); };
+sel.addEventListener("change", setItem);
+rg.addEventListener("input", () => { num.value = rg.value; sim(); });
+num.addEventListener("input", () => { rg.value = num.value; sim(); });
+setItem();
+
+/* Segmentos */
+const segs = [
+  { k: "Revendedores", h: "Revendedores independentes", p: "Compras em feiras e online, vendes na Vinted, OLX ou Wallapop, e queres saber se aquele artigo vale mesmo a pena.",
+    l: ["Registo rápido no telemóvel, com botões grandes e poucos campos", "Lucro de cada venda, já sem taxas e portes", "Simulador antes de comprar", "Histórico de preços por modelo"],
+    d: ["Na feira, abres o simulador e vês que a mochila dá 24% de margem.", "Compras e registas em 20 segundos.", "Quando vende na Vinted, marcas como vendido e o lucro do mês atualiza."] },
+  { k: "Lojas de usados", h: "Lojas de artigos usados", p: "Muitos artigos diferentes, alguns parados há meses. Precisas de saber o que roda e o que está a prender dinheiro.",
+    l: ["Stock por categoria, marca e estado", "Lista automática de artigos parados há mais de 60 dias", "Tempo médio até vender por categoria", "Exportação para o contabilista"],
+    d: ["Na segunda-feira vês os 9 artigos parados e o valor empatado.", "Baixas o preço a três e anuncias no OLX.", "No fim do mês exportas tudo para Excel."] },
+  { k: "Telemóveis e eletrónica", h: "Lojas de telemóveis e eletrónica", p: "Retomas, reparações e revenda de equipamentos com IMEI. Cada unidade conta, e as margens são apertadas.",
+    l: ["Cada telemóvel como uma unidade, com o seu custo", "Leitura de IMEI e número de série por câmara (em desenvolvimento)", "Acessos separados para balcão e sócios (em desenvolvimento)", "Margem por modelo e por mês"],
+    d: ["Um cliente quer vender um iPhone 13. O simulador diz o máximo a pagar.", "O funcionário fotografa a caixa e o IMEI fica registado.", "O sócio vê a margem do mês sem pedir contas."] },
+];
+const tabs = $("#tabs");
+tabs.innerHTML = segs.map((s, i) => `<button role="tab" id="tab${i}" aria-selected="${i === 0}" data-i="${i}">${s.k}</button>`).join("");
+const showSeg = (i) => {
+  const s = segs[i];
+  tabs.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-selected", String(j === i)));
+  $("#seg").setAttribute("aria-labelledby", "tab" + i);
+  $("#seg").innerHTML = `<div style="display:grid;gap:18px"><h3 style="font-size:26px">${s.h}</h3><p class="lead">${s.p}</p><ul>${s.l.map((x) => `<li><span>${x}</span></li>`).join("")}</ul></div><div class="day"><h3>Como fica o teu dia</h3><ol>${s.d.map((x) => `<li>${x}</li>`).join("")}</ol></div>`;
+};
+tabs.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showSeg(Number(b.dataset.i)); });
+tabs.addEventListener("keydown", (e) => {
+  const cur = segs.findIndex((_, j) => tabs.children[j].getAttribute("aria-selected") === "true");
+  const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+  if (d) { const i = (cur + d + segs.length) % segs.length; showSeg(i); tabs.children[i].focus(); }
+});
+showSeg(0);
+
+/* Permissões */
+const perms = [["Adicionar ao stock", 1, 1, 0], ["Marcar como vendido", 1, 1, 0], ["Ver custos e margens", 1, 0, 1], ["Relatórios e exportação", 1, 0, 1], ["Gerir utilizadores", 1, 0, 0]];
+$("#perm").innerHTML = perms.map(([p, ...v]) => `<tr><td>${p}</td>${v.map((x) => x ? '<td class="y">Sim</td>' : '<td class="n">—</td>').join("")}</tr>`).join("");
+
+/* Sazonalidade */
+const sea = [42, 35, 38, 34, 36, 40, 44, 41, 39, 52, 88, 100];
+$("#season").innerHTML = sea.map((v, i) => `<i class="${i > 9 ? "hi" : ""}" style="height:${v}%" title="${months[i]}"></i>`).join("");
+
+/* Perguntas */
+const faqs = [
+  ["Preciso de instalar alguma coisa?", "Não. O Stock Builder abre no navegador, no computador ou no telemóvel. No telemóvel podes adicioná-lo ao ecrã principal e usá-lo como uma app."],
+  ["Os meus dados ficam protegidos?", "Cada conta só consegue ver os seus próprios artigos e vendas: a regra é aplicada na própria base de dados, não apenas na app. Podes também exportar tudo para Excel quando quiseres."],
+  ["Já tenho o stock numa folha de Excel. Tenho de começar do zero?", "Não. Na demonstração ajudamos-te a trazer o stock que já tens, para começares com o histórico certo."],
+  ["Funciona com as taxas da Vinted, OLX e outras?", "Sim. Ao marcar uma venda indicas o preço, as taxas e os portes, e o lucro líquido é calculado com tudo descontado."],
+  ["Quando chegam as contas com vários utilizadores?", "Estão em desenvolvimento. Quem pede demonstração agora tem acesso antecipado e ajuda a decidir o que chega primeiro."],
+];
+$("#faq").innerHTML = faqs.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${q}</summary><p>${a}</p></details>`).join("");
+
+/* Formulário */
+document.querySelectorAll("[data-plan]").forEach((a) => a.addEventListener("click", () => { $("#fMsg").value = `Tenho interesse no plano ${a.dataset.plan}.`; }));
+const MAIL = document.querySelector('meta[name="sb:contact-email"]')?.content || "";
+$("#form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target, err = $("#fErr"), ok = $("#fOk");
+  const nome = f.nome.value.trim(), email = f.email.value.trim();
+  err.hidden = true; ok.hidden = true;
+  if (!nome || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = "Indica o teu nome e um email válido."; err.hidden = false; return; }
+  const body = `Nome: ${nome}\nEmpresa: ${f.empresa.value}\nEmail: ${email}\nTelefone: ${f.telefone.value}\nTipo: ${f.tipo.value}\n\n${f.mensagem.value}`;
+  if (MAIL) {
+    location.href = `mailto:${MAIL}?subject=${encodeURIComponent("Pedido de demonstração · " + (f.empresa.value || nome))}&body=${encodeURIComponent(body)}`;
+    ok.textContent = `Obrigado, ${nome}. Abrimos o teu email com o pedido pronto a enviar para ${MAIL}.`;
+  } else {
+    ok.textContent = `Obrigado, ${nome}. Esta é uma pré-visualização: o envio do pedido fica ligado quando o site for publicado.`;
+  }
+  ok.hidden = false;
+});
+}
+</script>
+</body>
+</html>
