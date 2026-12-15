@@ -1,50 +1,59 @@
+<div align="center">
+
+<img src="public/icon-512.png" alt="Stock Builder logo" width="110" />
+
 # Stock Builder
 
-Gestão de stock e rentabilidade para revenda de artigos novos e em segunda mão (Vinted, OLX, Wallapop, Facebook Marketplace…).
-Pensada para o telemóvel primeiro e instalável como app (PWA).
+**Stock and profit management for reselling new and second-hand items**
+<br />
+Vinted · OLX · Wallapop · Facebook Marketplace · and more
 
-Identidade: preto e branco, estética mecânica. O logótipo é um braço a fazer bícep, metade real (sólido) e metade digital (circuito), em `src/components/logo.tsx`. Verde e vermelho ficam reservados para lucro e prejuízo.
+<p>
+  <a href="https://app-stock-tau.vercel.app"><img src="https://img.shields.io/badge/Live%20demo-app--stock--tau.vercel.app-111111?style=for-the-badge&logo=vercel&logoColor=white" alt="Live demo" /></a>
+</p>
 
-👉 **Para pôr a app a funcionar, segue o [guia de configuração](SETUP.md).**
+<p>
+  <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-3FCF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/PWA-installable-5A0FC8?style=flat-square&logo=pwa&logoColor=white" alt="PWA" />
+</p>
 
-## O que já faz (Fase 1, semana 1)
+</div>
 
-- **Adicionar ao stock** com marca → modelo → variante, categoria, estado (Novo com etiqueta, Novo sem etiqueta, Muito bom, Bom, Satisfatório, Com defeito), preço e data de compra, onde compraste e onde está anunciado.
-- Marcas, modelos e variantes são **reaproveitados automaticamente** (escrever "osprey" ou "Osprey " dá a mesma marca), para os históricos e médias baterem certo.
-- **Marcar como vendido** com preço, taxas e portes, e ver o **lucro líquido** e a margem antes de confirmar.
-- **Editar**, anular uma venda ou apagar um artigo.
-- **Filtros**: em stock / vendidos / todos, categoria, plataforma (compra, anúncio ou venda) e pesquisa por texto.
-- Resumo no topo: artigos em stock e valor investido, lucro do mês e lucro total.
-- **Finanças**: lucro líquido por mês (e por dia ao tocar num mês), faturado, investido, margem, tempo até vender, artigos parados há mais de 60 dias e os modelos mais vendidos, com filtros por ano, categoria e plataforma.
-- **Catálogo** marca → modelo → variante: cartões com foto, unidades, vendas e lucro; em cada nível um gráfico do preço médio de compra vs. venda por mês, mudar o nome, juntar duplicados e tirar ou escolher uma foto.
+---
 
-- **Simulador de compra**: escreves quanto te pedem e a app diz a margem estimada com base nas tuas vendas (variante → modelo → marca) e o preço máximo para ganhares 30%.
-- **Exportar para Excel**: descarrega todos os artigos num ficheiro que o Excel abre diretamente (também serve de cópia de segurança).
+## ✨ Overview
 
-## Próximos passos (resto da Fase 1)
+Stock Builder helps resellers know exactly what they have, what they spent and what they actually earn. It is designed **mobile-first** and can be installed on the phone as an app (PWA).
 
-- Gráficos de preço médio de compra vs. venda ao longo do tempo.
-- Simulador de compra ("com base no teu histórico, este artigo dá-te X% de margem").
-- Gerir plataformas e categorias (renomear, juntar duplicados).
+The visual identity is black and white with a mechanical feel. The logo is an arm flexing its bicep, half real (solid) and half digital (circuit). Green and red are reserved for profit and loss.
 
-## Tecnologia
+> 🇵🇹 The app interface is in Portuguese. To run your own copy, follow the [setup guide](SETUP.md) (in Portuguese).
 
-- [Next.js](https://nextjs.org) 16 (App Router, Server Actions) + Tailwind CSS 4
-- [Supabase](https://supabase.com) (Postgres + autenticação, com Row Level Security)
-- Alojamento na [Vercel](https://vercel.com)
+## 🚀 Features
 
-### Estrutura
+| | |
+|---|---|
+| 📦 **Stock** | Add items by brand → model → variant, with category, condition, purchase price and date, where it was bought and where it is listed. Brands and models are deduplicated automatically, so history and averages stay accurate. |
+| 💶 **Sales** | Mark an item as sold with price, fees and shipping, and see the **net profit** and margin before confirming. Edit, undo a sale or delete an item. |
+| 🔎 **Filters** | In stock / sold / all, category, platform (purchase, listing or sale) and free-text search. |
+| 📊 **Finances** | Net profit per month (and per day), revenue, money invested, margin, time to sell, items stuck for 60+ days and best-selling models. |
+| 🗂️ **Catalogue** | Brand → model → variant cards with photos, units, sales and profit, plus an average buy vs. sell price chart, renaming and merging duplicates. |
+| 🧮 **Purchase simulator** | Type the asking price and get the estimated margin based on your own sales history, and the maximum price to earn 30%. |
+| 📤 **Excel export** | Download every item in a file Excel opens directly (also works as a backup). |
+| 🔐 **Accounts & security** | Sign-in and sign-up, password recovery, profile and account types, Row Level Security, CSP headers and server-side photo cleaning. |
 
-```
-supabase/migrations/               modelo de dados (correr por ordem no SQL Editor)
-src/proxy.ts                        renova a sessão e protege as páginas
-src/app/actions.ts                  guardar artigo, vender, anular, apagar
-src/app/(app)/                      páginas da app (stock, artigo, modelo)
-src/app/login/                      entrar / criar conta
-src/components/                     formulários, filtros, cartões
-```
+## 🛠️ Tech stack
 
-### Modelo de dados
+- **[Next.js](https://nextjs.org) 16** with App Router and Server Actions
+- **[Tailwind CSS](https://tailwindcss.com) 4**
+- **[Supabase](https://supabase.com)**: Postgres and authentication, with Row Level Security
+- **[Vercel](https://vercel.com)** for hosting
+
+## 🧱 Data model
 
 ```
 categories ─┐
@@ -55,15 +64,44 @@ brands ── models ── variants
             sales ─────────────────────────┘
 ```
 
-- `items` é cada unidade física comprada; `sales` guarda a venda (preço, taxas, portes).
-- A vista `item_overview` junta tudo e calcula `net_profit = preço − taxas − portes − custo`.
-- Um trigger mantém `items.status` (`em_stock` / `vendido`) sincronizado com `sales`.
-- Plataformas predefinidas: Vinted, OLX, Wallapop, Facebook Marketplace, Feira / Loja física, Outra.
+- `items` is each physical unit bought; `sales` stores the sale (price, fees, shipping).
+- The `item_overview` view joins everything and computes `net_profit = price − fees − shipping − cost`.
+- A trigger keeps `items.status` (`em_stock` / `vendido`) in sync with `sales`.
+- Default platforms: Vinted, OLX, Wallapop, Facebook Marketplace, fair / physical store, other.
 
-### Desenvolvimento
+## 📁 Project structure
+
+```
+supabase/migrations/   data model (run in order in the SQL Editor)
+src/proxy.ts           refreshes the session and protects pages
+src/app/actions.ts     save item, sell, undo, delete
+src/app/(app)/         app pages (stock, item, model, finances, catalogue)
+src/app/(legal)/       privacy, terms and cookies
+src/app/login/         sign in / sign up
+src/components/        forms, filters, cards, charts
+```
+
+## 💻 Running locally
 
 ```bash
-cp .env.example .env.local
+cp .env.example .env.local   # add your Supabase URL and anon key
 npm install
-npm run dev
+npm run dev                  # http://localhost:3000
 ```
+
+Full step-by-step instructions (Supabase, Vercel and environment variables) are in [SETUP.md](SETUP.md). Security notes are in [SEGURANCA.md](SEGURANCA.md).
+
+## 🗺️ Roadmap
+
+- [x] Stock, sales, filters and data model
+- [x] Finances dashboard
+- [x] Catalogue with photos and price charts
+- [x] Purchase simulator and Excel export
+- [x] Profile, account types and legal pages
+- [ ] Manage platforms and categories (rename, merge duplicates)
+
+---
+
+<div align="center">
+  Made by <a href="https://github.com/PedroRocha111">Pedro Rocha</a> · Porto, Portugal
+</div>
