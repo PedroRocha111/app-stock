@@ -104,33 +104,21 @@ html.sb-splash #sb-splash {
   gap: 1.25rem;
   background: radial-gradient(circle at 50% 42%, #1c1c1c 0%, #0a0a0a 62%);
   color: #fafafa;
-  animation: sb-out 0.45s ease-in 1.75s forwards;
+  animation: sb-out 0.4s ease-in 1.5s forwards;
 }
 html.sb-splash body {
   overflow: hidden;
 }
+/* O logótipo já está lá desde o início (igual ao ecrã do telemóvel), para parecer um só ecrã. */
 #sb-splash .sb-mark {
   width: 7.5rem;
   height: 7.5rem;
-  animation: sb-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-}
-#sb-splash .sb-outline {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: sb-draw 0.8s ease-out 0.1s forwards;
+  animation: sb-lift 0.7s cubic-bezier(0.3, 0.8, 0.3, 1) 0.15s both;
 }
 #sb-splash .sb-trace {
   stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: sb-draw 0.7s ease-out 0.45s forwards;
-}
-#sb-splash .sb-fill {
-  opacity: 0;
-  animation: sb-fade 0.4s ease-out 0.7s forwards;
-}
-#sb-splash .sb-dots {
-  opacity: 0;
-  animation: sb-fade 0.3s ease-out 1s forwards;
+  stroke-dashoffset: 0;
+  animation: sb-retrace 0.8s ease-in-out 0.2s both;
 }
 #sb-splash .sb-word {
   display: flex;
@@ -138,7 +126,7 @@ html.sb-splash body {
   align-items: center;
   line-height: 1;
   opacity: 0;
-  animation: sb-up 0.5s ease-out 0.75s forwards;
+  animation: sb-up 0.5s ease-out 0.45s forwards;
 }
 #sb-splash .sb-stock {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
@@ -158,7 +146,7 @@ html.sb-splash body {
   font-size: 0.8rem;
   color: #a1a1aa;
   opacity: 0;
-  animation: sb-up 0.5s ease-out 1.05s forwards;
+  animation: sb-up 0.5s ease-out 0.7s forwards;
 }
 @keyframes sb-draw {
   to {
@@ -170,12 +158,23 @@ html.sb-splash body {
     opacity: 1;
   }
 }
-@keyframes sb-pop {
+@keyframes sb-lift {
   from {
-    transform: scale(0.86);
+    transform: translateY(2.2rem);
   }
   to {
-    transform: scale(1);
+    transform: translateY(0);
+  }
+}
+@keyframes sb-retrace {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  45% {
+    stroke-dashoffset: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
   }
 }
 @keyframes sb-up {
