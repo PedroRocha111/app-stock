@@ -76,7 +76,7 @@ export const setores = [
       resultado: "Preço do material para o cliente",
       controlos: `<label for="cMat">Material<select id="cMat"></select></label>
         <div class="mini-in"><label for="cQtd">Quantidade<input id="cQtd" type="number" min="1" step="1" value="80" inputmode="decimal"></label><label for="cDes">Desperdício<select id="cDes"><option value="0">0%</option><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option></select></label><label for="cMar">Margem<select id="cMar"><option value="15">15%</option><option value="25" selected>25%</option><option value="35">35%</option><option value="50">50%</option></select></label></div>`,
-      run: ({ $, eur, num, esc }) => {
+      run: ({ $, eur, num, esc, setBig }) => {
         const mats = [
           { n: "Pavimento cerâmico 60×60", u: "m²", c: 11.4 },
           { n: "Cimento CEM II 32,5 · 25 kg", u: "sacos", c: 4.9 },
@@ -89,7 +89,7 @@ export const setores = [
         const go = () => {
           const m = mats[sel.value], q = Math.max(0, Number($("#cQtd").value) || 0), w = Number($("#cDes").value) / 100, g = Number($("#cMar").value) / 100;
           const qq = Math.ceil(q * (1 + w)), cost = qq * m.c, price = cost * (1 + g);
-          $("#cBig").textContent = eur(price);
+          setBig(price, (v) => eur(v));
           $("#cRows").innerHTML = [["Quantidade com desperdício", num(qq) + " " + m.u], ["Custo médio", eur(m.c, 2) + " por " + m.u.replace(/s$/, "")], ["Custo do material", eur(cost, 2)], ["Lucro", "+" + eur(price - cost, 2)], ["Preço por " + m.u.replace(/s$/, ""), eur(price / Math.max(1, q), 2)]]
             .map(([a, b]) => `<div class="row"><span>${a}</span><b>${b}</b></div>`).join("");
         };
@@ -176,7 +176,7 @@ export const setores = [
       controlos: `<label for="cPrato">Prato<select id="cPrato"></select></label>
         <label for="cPreco">Preço no menu, com IVA (€)<input id="cPreco" type="number" min="1" step="0.5" inputmode="decimal"></label>
         <div class="calc-items" id="cIng"></div>`,
-      run: ({ $, eur, num, esc }) => {
+      run: ({ $, eur, num, esc, setBig }) => {
         const pratos = [
           { n: "Bacalhau à Brás", p: 14.5, i: [["Bacalhau demolhado 180 g", 2.52], ["Batata palha 80 g", 0.48], ["Ovos (2)", 0.44], ["Cebola, azeite e alho", 0.3], ["Salsa e azeitonas", 0.21]] },
           { n: "Francesinha", p: 13, i: [["Pão de forma", 0.25], ["Carnes (bife, linguiça, fiambre)", 2.4], ["Queijo", 0.55], ["Molho", 0.9], ["Ovo", 0.22], ["Batata frita", 0.3]] },
@@ -189,7 +189,7 @@ export const setores = [
           const p = pratos[sel.value], price = Math.max(0.5, Number(pr.value) || 0);
           const cost = p.i.reduce((a, x) => a + x[1], 0), net = price / 1.13, fc = (cost / net) * 100;
           const big = $("#cBig");
-          big.textContent = num(fc, 0) + "%";
+          setBig(fc, (v) => num(v, 0) + "%");
           big.style.color = fc <= 32 ? "#2ecc80" : fc <= 38 ? "#e0c341" : "#ff4d7a";
           $("#cIng").innerHTML = p.i.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${eur(b, 2)}</b></div>`).join("");
           $("#cRows").innerHTML = [["Custo dos ingredientes", eur(cost, 2)], ["Preço sem IVA (13%)", eur(net, 2)], ["Margem bruta por prato", eur(net - cost, 2)], ["Preço para food cost de 30%", eur(Math.ceil((cost / 0.3) * 1.13 * 2) / 2, 2)]]
@@ -281,7 +281,7 @@ export const setores = [
         <div class="mini-in"><label for="cL">Comprimento (mm)<input id="cL" type="number" min="1" value="2400" inputmode="numeric"></label><label for="cW">Largura (mm)<input id="cW" type="number" min="1" value="95" inputmode="numeric"></label><label for="cT">Espessura (mm)<input id="cT" type="number" min="1" value="22" inputmode="numeric"></label></div>
         <div class="mini-in"><label for="cN">Peças<input id="cN" type="number" min="1" value="40" inputmode="numeric"></label><label for="cD">Desperdício<select id="cD"><option value="10">10%</option><option value="15" selected>15%</option><option value="20">20%</option><option value="25">25%</option></select></label><label for="cM">Margem<select id="cM"><option value="20">20%</option><option value="30" selected>30%</option><option value="40">40%</option><option value="50">50%</option></select></label></div>
         <label for="cA">Corte e acabamento por peça (€)<input id="cA" type="number" min="0" step="0.5" value="1.5" inputmode="decimal"></label>`,
-      run: ({ $, eur, num, esc }) => {
+      run: ({ $, eur, num, esc, setBig }) => {
         const mads = [["Pinho nacional seco", 395], ["Eucalipto", 330], ["Faia", 980], ["Castanho", 1250], ["Carvalho francês", 1650]];
         const sel = $("#cMad");
         sel.innerHTML = mads.map(([n, p], i) => `<option value="${i}">${esc(n)} · ${num(p)} €/m³</option>`).join("");
@@ -289,7 +289,7 @@ export const setores = [
         const go = () => {
           const price = mads[sel.value][1], vol = (v("#cL") * v("#cW") * v("#cT") / 1e9) * v("#cN");
           const volw = vol * (1 + v("#cD") / 100), wood = volw * price, lab = v("#cA") * v("#cN"), cost = wood + lab, total = cost * (1 + v("#cM") / 100);
-          $("#cBig").textContent = eur(total);
+          setBig(total, (v) => eur(v));
           $("#cRows").innerHTML = [["Volume das peças", num(vol, 3) + " m³"], ["Volume com desperdício", num(volw, 3) + " m³"], ["Madeira", eur(wood, 2)], ["Corte e acabamento", eur(lab, 2)], ["Lucro", "+" + eur(total - cost, 2)], ["Preço por peça", eur(total / Math.max(1, v("#cN")), 2)]]
             .map(([a, b]) => `<div class="row"><span>${a}</span><b>${b}</b></div>`).join("");
         };

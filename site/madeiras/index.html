@@ -28,14 +28,25 @@
 <main id="topo">
 <section class="band dark" style="padding-bottom:0">
   <div class="wrap">
-    <div class="htop">
+    <div class="htop has-scene">
       <div>
         <h1>A madeira do armazém e as peças por medida, ao metro cúbico.</h1>
         <p class="lead">Madeira e painéis em m³, m² e peças, com espécie, secção e humidade. Calcula o preço de uma encomenda por medida, regista os cortes e as sobras, e sabe quanto ganhas em cada trabalho.</p>
         <div class="hcta"><a class="btn solid" href="#contacto">Pedir demonstração</a><a class="btn" href="#calculo">Calcular uma encomenda por medida</a></div>
       </div>
-      <div class="hfacts"><div><strong>Stock em m³ e em peças</strong>Cada lote com espécie, secção e humidade.</div><div><strong>Encomendas por medida</strong>Preço, prazo e estado de cada trabalho.</div><div><strong>Sobras aproveitadas</strong>Cada corte devolve ao stock o que sobra, com medida.</div></div>
+      <div class="scene"><svg viewBox="0 96 420 204" role="img" aria-label="Serra circular a cortar uma tábua de madeira, com as peças cortadas empilhadas">
+  <defs><clipPath id="mesa"><rect x="0" y="0" width="420" height="208"/></clipPath></defs>
+  <g clip-path="url(#mesa)"><g class="md-blade"><polygon points="294.0,208.0 283.5,215.0 291.8,224.6 279.9,228.7 285.4,240.0 272.8,240.9 275.3,253.3 262.9,250.8 262.0,263.4 250.7,257.9 246.6,269.8 237.0,261.5 230.0,272.0 223.0,261.5 213.4,269.8 209.3,257.9 198.0,263.4 197.1,250.8 184.7,253.3 187.2,240.9 174.6,240.0 180.1,228.7 168.2,224.6 176.5,215.0 166.0,208.0 176.5,201.0 168.2,191.4 180.1,187.3 174.6,176.0 187.2,175.1 184.7,162.7 197.1,165.2 198.0,152.6 209.3,158.1 213.4,146.2 223.0,154.5 230.0,144.0 237.0,154.5 246.6,146.2 250.7,158.1 262.0,152.6 262.9,165.2 275.3,162.7 272.8,175.1 285.4,176.0 279.9,187.3 291.8,191.4 283.5,201.0" fill="#bdbdb9"/><circle cx="230" cy="208" r="40" fill="#8d8d89"/><circle cx="230" cy="208" r="9" fill="#0a0a0a"/><path d="M230 176v-14 M230 240v14 M198 208h-14 M262 208h14" stroke="#0a0a0a" stroke-width="4"/></g></g>
+  <rect x="20" y="208" width="380" height="12" fill="currentColor"/>
+  <path d="M60 220v72 M360 220v72 M40 292h340" stroke="currentColor" stroke-width="6"/>
+  <g class="md-plank"><rect x="-40" y="188" width="200" height="20" fill="#d9a35b"/><path d="M-30 196h60 M40 200h70 M120 194h30" stroke="#a8743a" stroke-width="2"/></g>
+  <g class="md-dust" fill="#d9a35b"><circle cx="244" cy="184" r="3"/><circle cx="250" cy="178" r="2"/><circle cx="240" cy="176" r="2.5"/><circle cx="256" cy="186" r="2"/></g>
+  <g class="md-stack"><rect x="300" y="186" width="90" height="10" fill="#d9a35b"/><rect x="304" y="174" width="90" height="10" fill="#c98f47"/><rect class="md-new" x="300" y="162" width="90" height="10" fill="#d9a35b"/></g>
+  <g fill="currentColor"><rect x="300" y="198" width="90" height="10"/></g>
+  <g class="md-tag"><rect x="306" y="120" width="84" height="30" rx="15" fill="#2ecc80"/><text x="348" y="141" text-anchor="middle" font-family="Geist, sans-serif" font-weight="800" font-size="15" fill="#0a0a0a">0,231 m³</text></g>
+</svg></div>
     </div>
+    <div class="facts3"><div><strong>Stock em m³ e em peças</strong>Cada lote com espécie, secção e humidade.</div><div><strong>Encomendas por medida</strong>Preço, prazo e estado de cada trabalho.</div><div><strong>Sobras aproveitadas</strong>Cada corte devolve ao stock o que sobra, com medida.</div></div>
     <p class="note"><span><b>Versão para madeiras e carpintarias em preparação.</b> O essencial do Stock Builder (stock, custos, margens e exportação para Excel) já funciona. O que é próprio do setor está marcado como em desenvolvimento.</span></p>
 
     <div class="win" aria-label="Exemplo do ecrã principal">
@@ -53,7 +64,7 @@
 <section class="band" aria-label="Espécies e materiais">
   <div class="wrap carr">
     <p>Madeira maciça e painéis, cada um na sua unidade: m³, m², metro linear ou placa.</p>
-    <ul><li>Pinho</li><li>Eucalipto</li><li>Carvalho</li><li>Castanho</li><li>Faia</li><li>MDF</li><li>Contraplacado</li><li>Aglomerado</li><li>OSB</li></ul>
+    <div class="marq"><ul><li>Pinho</li><li>Eucalipto</li><li>Carvalho</li><li>Castanho</li><li>Faia</li><li>MDF</li><li>Contraplacado</li><li>Aglomerado</li><li>OSB</li></ul></div>
   </div>
 </section>
 
@@ -104,11 +115,11 @@
       <div><span class="tag">Em desenvolvimento</span><h2>Da serração ao cliente, com cada corte contado.</h2></div>
       <p class="lead">Os lotes chegam dos fornecedores, as encomendas chegam com medidas, e as sobras acumulam-se no canto da oficina. Tudo passa a ter registo e valor.</p>
     </div>
-    <ol class="route"><li><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/></svg></span><h3>Compra</h3><p>Lote com espécie, secção, humidade e custo.</p></li><li><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16 M21 4v16 M3 9h18 M3 15h18 M7 9V6h4v3 M13 15v-4h4v4"/></svg></span><h3>Arruma</h3><p>No parque, por espécie e secção.</p></li><li><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l12-12 4 4L7 21H3z M9 11l2 2 M12 8l2 2"/></svg></span><h3>Corta</h3><p>Para cada encomenda por medida.</p></li><li><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4l3-5 M17 19h3l-3-5 M12 4l-2 4h4z M7 14l5-10 5 10"/></svg></span><h3>Aproveita</h3><p>As sobras com medida voltam ao stock.</p></li><li><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2z M14 10h4l4 4v2h-8 M6 19a2 2 0 100-4 2 2 0 000 4z M18 19a2 2 0 100-4 2 2 0 000 4z"/></svg></span><h3>Entrega</h3><p>E vês o lucro de cada trabalho.</p></li></ol>
+    <ol class="route" id="route"><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/></svg></span><h3>Compra</h3><p>Lote com espécie, secção, humidade e custo.</p></li><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16 M21 4v16 M3 9h18 M3 15h18 M7 9V6h4v3 M13 15v-4h4v4"/></svg></span><h3>Arruma</h3><p>No parque, por espécie e secção.</p></li><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l12-12 4 4L7 21H3z M9 11l2 2 M12 8l2 2"/></svg></span><h3>Corta</h3><p>Para cada encomenda por medida.</p></li><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4l3-5 M17 19h3l-3-5 M12 4l-2 4h4z M7 14l5-10 5 10"/></svg></span><h3>Aproveita</h3><p>As sobras com medida voltam ao stock.</p></li><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2z M14 10h4l4 4v2h-8 M6 19a2 2 0 100-4 2 2 0 000 4z M18 19a2 2 0 100-4 2 2 0 000 4z"/></svg></span><h3>Entrega</h3><p>E vês o lucro de cada trabalho.</p></li></ol>
     <div class="pk">
       <article class="card">
         <h3>Madeira vendida este trimestre</h3>
-        <div class="hb"><div><span>Pinho</span><i style="width:100.0%"></i><b>18,4 m³</b></div><div><span>Eucalipto</span><i style="width:52.2%"></i><b>9,6 m³</b></div><div><span>Carvalho</span><i style="width:22.8%"></i><b>4,2 m³</b></div><div><span>Castanho</span><i style="width:15.2%"></i><b>2,8 m³</b></div><div><span>Faia</span><i style="width:6.0%"></i><b>1,1 m³</b></div></div>
+        <div class="hb"><div><span>Pinho</span><i data-w="100.0%" style="width:100.0%"></i><b>18,4 m³</b></div><div><span>Eucalipto</span><i data-w="52.2%" style="width:52.2%"></i><b>9,6 m³</b></div><div><span>Carvalho</span><i data-w="22.8%" style="width:22.8%"></i><b>4,2 m³</b></div><div><span>Castanho</span><i data-w="15.2%" style="width:15.2%"></i><b>2,8 m³</b></div><div><span>Faia</span><i data-w="6.0%" style="width:6.0%"></i><b>1,1 m³</b></div></div>
         <p class="sample" style="padding:0;margin:0">Exemplo.</p>
       </article>
       <article class="card">
@@ -198,8 +209,44 @@ const drawL = () => { left.innerHTML = rows.slice(0, 4).map(lbl).join(""); };
 drawL();
 if (!reduce) setInterval(() => { if (document.hidden) return; rows.unshift(rows.pop()); drawL(); }, 3200);
 
+/* Números a contar */
+const tween = (el, to, fmt, ms = 700) => {
+  if (reduce) { el.textContent = fmt(to); el._v = to; return; }
+  const from = el._v ?? 0, t0 = performance.now();
+  cancelAnimationFrame(el._raf);
+  const step = (t) => { const k = Math.min(1, (t - t0) / ms), e = 1 - (1 - k) ** 3; el.textContent = fmt(from + (to - from) * e); if (k < 1) el._raf = requestAnimationFrame(step); };
+  el._v = to; el._raf = requestAnimationFrame(step);
+};
+document.querySelectorAll(".k b").forEach((el) => {
+  const m = el.textContent.match(/^([^d]*)([d ]+(?:,d+)?)(.*)$/);
+  if (!m) return;
+  const dec = (m[2].split(",")[1] || "").length, val = Number(m[2].replace(/ /g, "").replace(",", "."));
+  tween(el, val, (v) => m[1] + num(v, dec) + m[3], 1400);
+});
+const setBig = (v, fmt) => tween($("#cBig"), v, fmt, 500);
+
+/* Barras a crescer quando aparecem */
+const bars = [...document.querySelectorAll(".hb i")];
+if (!reduce && "IntersectionObserver" in window) {
+  bars.forEach((b) => { b.style.width = "0"; });
+  const barObs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { [...e.target.querySelectorAll("i")].forEach((b, i) => setTimeout(() => { b.style.width = b.dataset.w; }, i * 120)); barObs.unobserve(e.target); } }), { threshold: .3 });
+  document.querySelectorAll(".hb").forEach((h) => barObs.observe(h));
+}
+
+/* Percurso: passo ativo */
+const route = $("#route"), steps = [...route.children];
+let cur = 0, auto = true;
+const setStep = (i) => { cur = i; steps.forEach((li, j) => li.classList.toggle("on", j <= i)); route.style.setProperty("--p", String(i / (steps.length - 1))); };
+steps.forEach((li, i) => { const go = () => { auto = false; setStep(i); }; li.addEventListener("click", go); li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
+setStep(reduce ? steps.length - 1 : 0);
+if (!reduce) setInterval(() => { if (auto && !document.hidden) setStep((cur + 1) % steps.length); }, 2200);
+
+/* Faixa em movimento */
+const mq = document.querySelector(".marq ul");
+if (mq && !reduce) { mq.insertAdjacentHTML("beforeend", mq.innerHTML); mq.parentElement.classList.add("run"); }
+
 /* Cálculo */
-(({ $, eur, num, esc }) => {
+(({ $, eur, num, esc, setBig }) => {
         const mads = [["Pinho nacional seco", 395], ["Eucalipto", 330], ["Faia", 980], ["Castanho", 1250], ["Carvalho francês", 1650]];
         const sel = $("#cMad");
         sel.innerHTML = mads.map(([n, p], i) => `<option value="${i}">${esc(n)} · ${num(p)} €/m³</option>`).join("");
@@ -207,13 +254,13 @@ if (!reduce) setInterval(() => { if (document.hidden) return; rows.unshift(rows.
         const go = () => {
           const price = mads[sel.value][1], vol = (v("#cL") * v("#cW") * v("#cT") / 1e9) * v("#cN");
           const volw = vol * (1 + v("#cD") / 100), wood = volw * price, lab = v("#cA") * v("#cN"), cost = wood + lab, total = cost * (1 + v("#cM") / 100);
-          $("#cBig").textContent = eur(total);
+          setBig(total, (v) => eur(v));
           $("#cRows").innerHTML = [["Volume das peças", num(vol, 3) + " m³"], ["Volume com desperdício", num(volw, 3) + " m³"], ["Madeira", eur(wood, 2)], ["Corte e acabamento", eur(lab, 2)], ["Lucro", "+" + eur(total - cost, 2)], ["Preço por peça", eur(total / Math.max(1, v("#cN")), 2)]]
             .map(([a, b]) => `<div class="row"><span>${a}</span><b>${b}</b></div>`).join("");
         };
         ["#cMad", "#cL", "#cW", "#cT", "#cN", "#cD", "#cM", "#cA"].forEach((s) => $(s).addEventListener("input", go));
         go();
-      })({ $, eur, num, esc });
+      })({ $, eur, num, esc, setBig });
 
 /* Formulário */
 const MAIL = document.querySelector('meta[name="sb:contact-email"]')?.content || "";

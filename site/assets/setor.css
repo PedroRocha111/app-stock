@@ -61,6 +61,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .pane h4 span{font-weight:400;color:#5d5d5a;font-size:13px}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px;padding:8px 10px;border-radius:8px;background:#f7f7f5;animation:in .5s ease both}
+#left li{animation:none}
+#left li:first-child{animation:in .5s ease both,glow 1.6s ease}
+@keyframes glow{from{box-shadow:inset 4px 0 0 #2ecc80,0 0 0 2px #2ecc80}to{box-shadow:inset 4px 0 0 #2ecc80,0 0 0 2px transparent}}
 .list p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .list small{display:block;color:#5d5d5a;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
 .slot{font:700 14px "Geist Mono",monospace;background:#0a0a0a;color:#fff;border-radius:6px;padding:6px 8px;min-width:44px;text-align:center}
@@ -167,3 +170,55 @@ footer small{color:#8d8d89;font-size:14px}
 .mini-in label{font-size:14px}
 .sectors{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:15px;color:#a3a3a0}
 @media(max-width:600px){.mini-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* Cenas animadas do topo */
+.htop.has-scene{align-items:center}
+.scene svg{display:block;width:100%;height:auto;max-height:360px;color:#f2f2f0}
+.facts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px;margin-top:32px;font-size:15px;color:#c9c9c6}
+.facts3>div{border-left:2px solid #333;padding-left:16px}
+.facts3 strong{display:block;color:#fff;font-size:17px}
+.sc-trolley{animation:trolley 8s ease-in-out infinite}
+.sc-hoist{animation:hoist 8s ease-in-out infinite}
+.sc-load{animation:load 8s ease-in-out infinite}
+.sc-floor{animation:floor 8s ease-in-out infinite}
+@keyframes trolley{0%,15%{transform:translateX(-130px)}45%,85%{transform:translateX(0)}100%{transform:translateX(-130px)}}
+@keyframes hoist{0%{transform:translateY(140px)}15%,45%{transform:translateY(-40px)}62%,74%{transform:translateY(8px)}85%{transform:translateY(-40px)}100%{transform:translateY(140px)}}
+@keyframes load{0%,70%{opacity:1}76%,94%{opacity:0}100%{opacity:1}}
+@keyframes floor{0%,64%{opacity:.35}72%,80%{opacity:1}100%{opacity:.35}}
+.rs-tickets{animation:tickets 6s ease-in-out infinite}
+@keyframes tickets{0%,30%{transform:translateX(0)}50%,80%{transform:translateX(-66px)}100%{transform:translateX(0)}}
+.rs-steam{animation:steam 2.4s ease-in-out infinite;opacity:0}
+.rs-steam.d2{animation-delay:.8s}
+.rs-steam.d3{animation-delay:1.6s}
+@keyframes steam{0%{opacity:0;transform:translateY(8px)}40%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.rs-flame{transform-box:fill-box;transform-origin:50% 100%;animation:flame .5s ease-in-out infinite alternate}
+@keyframes flame{to{transform:scaleY(.8)}}
+.rs-tag,.md-tag{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.md-blade{transform-box:fill-box;transform-origin:center;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.md-plank{animation:plank 5s linear infinite}
+@keyframes plank{0%{transform:translateX(0);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translateX(150px);opacity:0}}
+.md-dust circle{animation:dust .9s ease-out infinite}
+.md-dust circle:nth-child(2){animation-delay:.3s}
+.md-dust circle:nth-child(3){animation-delay:.5s}
+.md-dust circle:nth-child(4){animation-delay:.7s}
+@keyframes dust{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(26px,-22px)}}
+.md-new{animation:drop 5s ease-in infinite}
+@keyframes drop{0%,80%{opacity:0;transform:translateY(-26px)}92%,100%{opacity:1;transform:translateY(0)}}
+/* Percurso animado */
+.route::before{z-index:0}
+.route::after{content:"";position:absolute;left:5%;top:31px;height:8px;width:calc(90% * var(--p,0));background:#2ecc80;border-radius:4px;transition:width .6s ease,height .6s ease;z-index:0}
+.route li{z-index:1;cursor:pointer;border-radius:12px}
+.route .stop{transition:border-color .3s,transform .3s}
+.route li.on .stop{border-color:#2ecc80}
+.route li:hover .stop{transform:scale(1.06)}
+/* Faixa em movimento */
+.marq{flex:1 1 420px;overflow:hidden}
+.marq.run{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marq.run ul{flex-wrap:nowrap;width:max-content;animation:marq 26s linear infinite}
+.marq.run:hover ul{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(calc(-50% - 5px))}}
+.hb i{transition:width 1s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:860px){.facts3{grid-template-columns:minmax(0,1fr)}.scene{max-width:440px}.route::after{left:31px;top:10px;width:8px;height:calc((100% - 20px) * var(--p,0))}}
+@media(prefers-reduced-motion:reduce){.route::after{transition:none}}

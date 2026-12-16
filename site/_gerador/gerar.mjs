@@ -4,6 +4,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setores, comum } from "./setores.mjs";
+import { cenas } from "./cenas.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -43,14 +44,15 @@ const page = (c) => `<!DOCTYPE html>
 <main id="topo">
 <section class="band dark" style="padding-bottom:0">
   <div class="wrap">
-    <div class="htop">
+    <div class="htop has-scene">
       <div>
         <h1>${esc(c.h1)}</h1>
         <p class="lead">${esc(c.lead)}</p>
         <div class="hcta"><a class="btn solid" href="#contacto">Pedir demonstração</a><a class="btn" href="#calculo">${esc(c.calc.cta)}</a></div>
       </div>
-      <div class="hfacts">${c.factos.map(([b, t]) => `<div><strong>${esc(b)}</strong>${esc(t)}</div>`).join("")}</div>
+      <div class="scene">${cenas[c.slug]}</div>
     </div>
+    <div class="facts3">${c.factos.map(([b, t]) => `<div><strong>${esc(b)}</strong>${esc(t)}</div>`).join("")}</div>
     <p class="note"><span><b>Versão para ${esc(c.nomeCurto)} em preparação.</b> O essencial do Stock Builder (stock, custos, margens e exportação para Excel) já funciona. O que é próprio do setor está marcado como em desenvolvimento.</span></p>
 
     <div class="win" aria-label="Exemplo do ecrã principal">
@@ -68,7 +70,7 @@ const page = (c) => `<!DOCTYPE html>
 <section class="band" aria-label="${esc(c.faixa.label)}">
   <div class="wrap carr">
     <p>${esc(c.faixa.texto)}</p>
-    <ul>${c.faixa.itens.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
+    <div class="marq"><ul>${c.faixa.itens.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>
   </div>
 </section>
 
@@ -116,11 +118,11 @@ const page = (c) => `<!DOCTYPE html>
       <div><span class="tag">Em desenvolvimento</span><h2>${esc(c.fluxo.h2)}</h2></div>
       <p class="lead">${esc(c.fluxo.lead)}</p>
     </div>
-    <ol class="route">${c.fluxo.passos.map(([k, h, p]) => `<li><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${comum.icones[k]}</svg></span><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join("")}</ol>
+    <ol class="route" id="route">${c.fluxo.passos.map(([k, h, p]) => `<li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${comum.icones[k]}</svg></span><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join("")}</ol>
     <div class="pk">
       <article class="card">
         <h3>${esc(c.barras.titulo)}</h3>
-        <div class="hb">${(() => { const m = Math.max(...c.barras.dados.map((d) => d[1])); return c.barras.dados.map(([l, v, t]) => `<div><span>${esc(l)}</span><i style="width:${((v / m) * 100).toFixed(1)}%"></i><b>${esc(t)}</b></div>`).join(""); })()}</div>
+        <div class="hb">${(() => { const m = Math.max(...c.barras.dados.map((d) => d[1])); return c.barras.dados.map(([l, v, t]) => `<div><span>${esc(l)}</span><i data-w="${((v / m) * 100).toFixed(1)}%" style="width:${((v / m) * 100).toFixed(1)}%"></i><b>${esc(t)}</b></div>`).join(""); })()}</div>
         <p class="sample" style="padding:0;margin:0">Exemplo.</p>
       </article>
       <article class="card">
@@ -209,8 +211,44 @@ const drawL = () => { left.innerHTML = rows.slice(0, 4).map(lbl).join(""); };
 drawL();
 if (!reduce) setInterval(() => { if (document.hidden) return; rows.unshift(rows.pop()); drawL(); }, 3200);
 
+/* Números a contar */
+const tween = (el, to, fmt, ms = 700) => {
+  if (reduce) { el.textContent = fmt(to); el._v = to; return; }
+  const from = el._v ?? 0, t0 = performance.now();
+  cancelAnimationFrame(el._raf);
+  const step = (t) => { const k = Math.min(1, (t - t0) / ms), e = 1 - (1 - k) ** 3; el.textContent = fmt(from + (to - from) * e); if (k < 1) el._raf = requestAnimationFrame(step); };
+  el._v = to; el._raf = requestAnimationFrame(step);
+};
+document.querySelectorAll(".k b").forEach((el) => {
+  const m = el.textContent.match(/^([^\d]*)([\d ]+(?:,\d+)?)(.*)$/);
+  if (!m) return;
+  const dec = (m[2].split(",")[1] || "").length, val = Number(m[2].replace(/ /g, "").replace(",", "."));
+  tween(el, val, (v) => m[1] + num(v, dec) + m[3], 1400);
+});
+const setBig = (v, fmt) => tween($("#cBig"), v, fmt, 500);
+
+/* Barras a crescer quando aparecem */
+const bars = [...document.querySelectorAll(".hb i")];
+if (!reduce && "IntersectionObserver" in window) {
+  bars.forEach((b) => { b.style.width = "0"; });
+  const barObs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { [...e.target.querySelectorAll("i")].forEach((b, i) => setTimeout(() => { b.style.width = b.dataset.w; }, i * 120)); barObs.unobserve(e.target); } }), { threshold: .3 });
+  document.querySelectorAll(".hb").forEach((h) => barObs.observe(h));
+}
+
+/* Percurso: passo ativo */
+const route = $("#route"), steps = [...route.children];
+let cur = 0, auto = true;
+const setStep = (i) => { cur = i; steps.forEach((li, j) => li.classList.toggle("on", j <= i)); route.style.setProperty("--p", String(i / (steps.length - 1))); };
+steps.forEach((li, i) => { const go = () => { auto = false; setStep(i); }; li.addEventListener("click", go); li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
+setStep(reduce ? steps.length - 1 : 0);
+if (!reduce) setInterval(() => { if (auto && !document.hidden) setStep((cur + 1) % steps.length); }, 2200);
+
+/* Faixa em movimento */
+const mq = document.querySelector(".marq ul");
+if (mq && !reduce) { mq.insertAdjacentHTML("beforeend", mq.innerHTML); mq.parentElement.classList.add("run"); }
+
 /* Cálculo */
-(${c.calc.run.toString()})({ $, eur, num, esc });
+(${c.calc.run.toString()})({ $, eur, num, esc, setBig });
 
 /* Formulário */
 const MAIL = document.querySelector('meta[name="sb:contact-email"]')?.content || "";
