@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { parseMoney } from "@/lib/format";
 import { STATES, type ItemState } from "@/lib/types";
+import { ImageError, sanitizeImage } from "@/lib/images";
 
 export type FormState = { error?: string } | undefined;
 
@@ -69,7 +70,7 @@ async function findOrCreate(
 }
 
 export async function saveItem(_prev: FormState, formData: FormData): Promise<FormState> {
-  const { supabase } = await requireUser();
+  const { supabase, userId } = await requireUser();
 
   const id = clean(formData.get("id")) || null;
   const categoryName = clean(formData.get("category"));
@@ -96,6 +97,19 @@ export async function saveItem(_prev: FormState, formData: FormData): Promise<Fo
   if (notes && notes.length > MAX_NOTES) return { error: `As notas podem ter no máximo ${MAX_NOTES} caracteres.` };
   if (!isUuid(id) || !isUuid(purchasePlatformId) || !listed.every(isUuid) || listed.length > 20)
     return { error: "Pedido inválido." };
+
+  // Foto (opcional): limpa no servidor antes de gravar qualquer coisa.
+  const photo = formData.get("photo");
+  const removePhoto = formData.get("remove_photo") === "1";
+  let photoBuffer: Buffer | null = null;
+  if (photo instanceof File && photo.size > 0) {
+    if (photo.size > 4 * 1024 * 1024) return { error: "A foto é demasiado grande (máximo 4 MB)." };
+    try {
+      photoBuffer = await sanitizeImage(photo);
+    } catch (e) {
+      return { error: e instanceof ImageError ? e.message : "Não foi possível processar a foto." };
+    }
+  }
 
   let itemId = id;
   try {
@@ -140,6 +154,22 @@ export async function saveItem(_prev: FormState, formData: FormData): Promise<Fo
         .from("item_listings")
         .insert(listed.map((platform_id) => ({ item_id: itemId, platform_id })));
       if (ins.error) throw new Error(ins.error.message);
+    }
+
+    if (photoBuffer || removePhoto) {
+      const { data: current } = await supabase.from("items").select("image_path").eq("id", itemId).maybeSingle();
+      let newPath: string | null = null;
+      if (photoBuffer) {
+        newPath = `${userId}/items/${itemId}-${Date.now()}.jpg`;
+        const up = await supabase.storage.from("fotos").upload(newPath, photoBuffer, { contentType: "image/jpeg" });
+        if (up.error) throw new Error(up.error.message);
+      }
+      const upd = await supabase.from("items").update({ image_path: newPath }).eq("id", itemId);
+      if (upd.error) {
+        if (newPath) await supabase.storage.from("fotos").remove([newPath]);
+        throw new Error(upd.error.message);
+      }
+      if (current?.image_path) await supabase.storage.from("fotos").remove([current.image_path]);
     }
   } catch (e) {
     console.error("saveItem", e);
@@ -199,7 +229,9 @@ export async function deleteItem(formData: FormData) {
   const { supabase } = await requireUser();
   const itemId = clean(formData.get("item_id"));
   if (!isUuid(itemId)) redirect("/");
-  await supabase.from("items").delete().eq("id", itemId);
+  const { data: current } = await supabase.from("items").select("image_path").eq("id", itemId).maybeSingle();
+  const { error } = await supabase.from("items").delete().eq("id", itemId);
+  if (!error && current?.image_path) await supabase.storage.from("fotos").remove([current.image_path]);
   revalidatePath("/", "layout");
   redirect("/");
 }

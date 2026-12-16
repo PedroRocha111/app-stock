@@ -129,7 +129,7 @@ export async function deleteAccount(_prev: ProfileState, formData: FormData): Pr
     return { error: "A palavra-passe está errada." };
 
   // 1) Fotos: o armazenamento não é apagado em cascata, por isso removemos primeiro.
-  for (const folder of ["brands", "models", "variants", "avatar"]) {
+  for (const folder of ["brands", "models", "variants", "items", "avatar"]) {
     const prefix = `${userId}/${folder}`;
     for (;;) {
       const { data, error } = await supabase.storage.from("fotos").list(prefix, { limit: 100 });

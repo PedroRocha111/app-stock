@@ -2,12 +2,16 @@ import Link from "next/link";
 import { date, itemTitle, money } from "@/lib/format";
 import { STATE_LABELS, type ItemOverview, type Platform } from "@/lib/types";
 
-export function ItemCard({ item, platforms }: { item: ItemOverview; platforms: Map<string, Platform> }) {
+export function ItemCard({ item, platforms, photoUrl }: { item: ItemOverview; platforms: Map<string, Platform>; photoUrl?: string }) {
   const sold = item.status === "vendido";
   const listed = item.listed_platform_ids.map((id) => platforms.get(id)?.name).filter(Boolean);
 
   return (
     <Link href={`/items/${item.id}`} className="card flex items-start justify-between gap-3 active:scale-[.99]">
+      {photoUrl && (
+        // eslint-disable-next-line @next/next/no-img-element -- link assinado e temporário do Supabase
+        <img src={photoUrl} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-cover ring-1 ring-black/10" />
+      )}
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{itemTitle(item)}</p>
         <p className="mt-0.5 text-sm text-zinc-500">

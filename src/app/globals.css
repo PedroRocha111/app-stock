@@ -88,3 +88,119 @@ body {
 .legal th, .legal td { @apply border-b border-black/10 py-2 pr-3 text-left align-top dark:border-white/10; }
 .legal .meta { @apply text-sm text-zinc-500; }
 .legal .draft { @apply my-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200 dark:bg-amber-950 dark:text-amber-100 dark:ring-amber-800; }
+
+/* ---------- Ecrã de abertura (só na app instalada; ver components/splash.tsx) ---------- */
+#sb-splash {
+  display: none;
+}
+html.sb-splash #sb-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  background: radial-gradient(circle at 50% 42%, #1c1c1c 0%, #0a0a0a 62%);
+  color: #fafafa;
+  animation: sb-out 0.45s ease-in 1.75s forwards;
+}
+html.sb-splash body {
+  overflow: hidden;
+}
+#sb-splash .sb-mark {
+  width: 7.5rem;
+  height: 7.5rem;
+  animation: sb-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+#sb-splash .sb-outline {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sb-draw 0.8s ease-out 0.1s forwards;
+}
+#sb-splash .sb-trace {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sb-draw 0.7s ease-out 0.45s forwards;
+}
+#sb-splash .sb-fill {
+  opacity: 0;
+  animation: sb-fade 0.4s ease-out 0.7s forwards;
+}
+#sb-splash .sb-dots {
+  opacity: 0;
+  animation: sb-fade 0.3s ease-out 1s forwards;
+}
+#sb-splash .sb-word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  opacity: 0;
+  animation: sb-up 0.5s ease-out 0.75s forwards;
+}
+#sb-splash .sb-stock {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+#sb-splash .sb-builder {
+  margin-top: 0.25rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  padding-left: 0.42em;
+}
+#sb-splash .sb-tag {
+  font-size: 0.8rem;
+  color: #a1a1aa;
+  opacity: 0;
+  animation: sb-up 0.5s ease-out 1.05s forwards;
+}
+@keyframes sb-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sb-fade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sb-pop {
+  from {
+    transform: scale(0.86);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes sb-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes sb-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sb-splash *,
+  html.sb-splash #sb-splash {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+  html.sb-splash #sb-splash {
+    animation-delay: 0.9s !important;
+  }
+}

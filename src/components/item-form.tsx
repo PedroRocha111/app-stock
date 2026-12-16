@@ -1,19 +1,55 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useMemo, useState } from "react";
+import { startTransition, useActionState, useMemo, useRef, useState } from "react";
 import { saveItem } from "@/app/actions";
+import { Combobox } from "@/components/combobox";
+import { shrink } from "@/components/catalog/entity-header";
 import { today } from "@/lib/format";
 import { STATE_HINTS, STATE_LABELS, STATES, type Catalog, type ItemOverview, type ItemState } from "@/lib/types";
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-export function ItemForm({ catalog, item }: { catalog: Catalog; item?: ItemOverview }) {
+export function ItemForm({ catalog, item, photoUrl }: { catalog: Catalog; item?: ItemOverview; photoUrl?: string | null }) {
   const [state, action, pending] = useActionState(saveItem, undefined);
   const [brand, setBrand] = useState(item?.brand_name ?? "");
   const [model, setModel] = useState(item?.model_name ?? "");
   const [category, setCategory] = useState(item?.category_name ?? "");
+  const [variant, setVariant] = useState(item?.variant_name ?? "");
   const [itemState, setItemState] = useState<ItemState>(item?.state ?? "bom");
+  const [preview, setPreview] = useState<string | null>(null);
+  const [removePhoto, setRemovePhoto] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const shownPhoto = preview ?? (removePhoto ? null : photoUrl ?? null);
+
+  function onPickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPreview(URL.createObjectURL(file));
+    setRemovePhoto(false);
+  }
+
+  function clearPhoto() {
+    if (fileRef.current) fileRef.current.value = "";
+    setPreview(null);
+    setRemovePhoto(true);
+  }
+
+  // Reduz a foto no telemóvel antes de enviar (mais rápido e dentro do limite de tamanho).
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const file = fd.get("photo");
+    if (file instanceof File && file.size > 0) {
+      setPreparing(true);
+      fd.set("photo", await shrink(file));
+      setPreparing(false);
+    } else {
+      fd.delete("photo");
+    }
+    startTransition(() => action(fd));
+  }
 
   // Sugestões: só modelos da marca escrita, só variantes do modelo escrito.
   const brandId = catalog.brands.find((b) => same(b.name, brand))?.id;
@@ -35,80 +71,87 @@ export function ItemForm({ catalog, item }: { catalog: Catalog; item?: ItemOverv
   }
 
   return (
-    <form action={action} className="space-y-5">
+    <form onSubmit={onSubmit} className="space-y-5">
       {item && <input type="hidden" name="id" value={item.id} />}
 
       <section className="card space-y-3">
+        <h2 className="font-semibold">Foto</h2>
+        <input ref={fileRef} type="file" name="photo" accept="image/*" className="hidden" onChange={onPickPhoto} />
+        <input type="hidden" name="remove_photo" value={removePhoto ? "1" : ""} />
+        {shownPhoto ? (
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element -- pré-visualização local ou link temporário */}
+            <img src={shownPhoto} alt="" className="h-24 w-24 rounded-lg object-cover ring-1 ring-black/10" />
+            <div className="flex flex-col items-start gap-2 text-sm">
+              <button type="button" onClick={() => fileRef.current?.click()} className="font-medium underline">
+                Trocar foto
+              </button>
+              <button type="button" onClick={clearPhoto} className="text-rose-600 underline">
+                Remover
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="flex h-24 w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-zinc-300 text-sm text-zinc-500 dark:border-zinc-700"
+          >
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
+            Tirar ou escolher foto
+          </button>
+        )}
+      </section>
+
+      <section className="card space-y-3">
         <h2 className="font-semibold">O que é?</h2>
-        <label className="field">
+        <div className="field">
           <span>Marca *</span>
-          <input
+          <Combobox
             name="brand"
-            list="brands"
             required
             value={brand}
-            onChange={(e) => setBrand(e.target.value)}
+            onChange={setBrand}
+            options={catalog.brands.map((b) => b.name)}
             placeholder="ex: Osprey"
-            autoComplete="off"
-            className="input"
+            emptyHint="Ainda não tens marcas. Escreve a primeira."
           />
-          <datalist id="brands">
-            {catalog.brands.map((b) => (
-              <option key={b.id} value={b.name} />
-            ))}
-          </datalist>
-        </label>
-        <label className="field">
+        </div>
+        <div className="field">
           <span>Modelo *</span>
-          <input
+          <Combobox
             name="model"
-            list="models"
             required
             value={model}
-            onChange={(e) => onModelChange(e.target.value)}
+            onChange={onModelChange}
+            options={modelsForBrand.map((m) => m.name)}
             placeholder="ex: Atmos AG 50"
-            autoComplete="off"
-            className="input"
+            emptyHint={brandId ? "Esta marca ainda não tem modelos." : "Escolhe primeiro a marca para ver os modelos."}
           />
-          <datalist id="models">
-            {modelsForBrand.map((m) => (
-              <option key={m.id} value={m.name} />
-            ))}
-          </datalist>
-        </label>
-        <label className="field">
+        </div>
+        <div className="field">
           <span>Variante <span className="font-normal text-zinc-500">(tamanho, cor, capacidade…)</span></span>
-          <input
+          <Combobox
             name="variant"
-            list="variants"
-            defaultValue={item?.variant_name ?? ""}
+            value={variant}
+            onChange={setVariant}
+            options={variantsForModel.map((v) => v.name)}
             placeholder="ex: 50L Azul"
-            autoComplete="off"
-            className="input"
           />
-          <datalist id="variants">
-            {variantsForModel.map((v) => (
-              <option key={v.id} value={v.name} />
-            ))}
-          </datalist>
-        </label>
-        <label className="field">
+        </div>
+        <div className="field">
           <span>Categoria</span>
-          <input
+          <Combobox
             name="category"
-            list="categories"
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onChange={setCategory}
+            options={catalog.categories.map((c) => c.name)}
             placeholder="ex: Mochilas"
-            autoComplete="off"
-            className="input"
           />
-          <datalist id="categories">
-            {catalog.categories.map((c) => (
-              <option key={c.id} value={c.name} />
-            ))}
-          </datalist>
-        </label>
+        </div>
       </section>
 
       <section className="card space-y-3">
@@ -214,8 +257,8 @@ export function ItemForm({ catalog, item }: { catalog: Catalog; item?: ItemOverv
         <Link href={item ? `/items/${item.id}` : "/"} className="btn-secondary flex-1">
           Cancelar
         </Link>
-        <button className="btn-primary flex-[2]" disabled={pending}>
-          {pending ? "A guardar…" : item ? "Guardar alterações" : "Adicionar ao stock"}
+        <button className="btn-primary flex-[2]" disabled={pending || preparing}>
+          {pending || preparing ? "A guardar…" : item ? "Guardar alterações" : "Adicionar ao stock"}
         </button>
       </div>
     </form>

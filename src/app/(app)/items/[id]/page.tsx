@@ -16,13 +16,17 @@ export default async function ItemPage({ params }: PageProps<"/items/[id]">) {
   const listed = catalog.platforms.filter((p) => item.listed_platform_ids.includes(p.id));
   const profit = Number(item.net_profit ?? 0);
   const margin = sold ? marginPct(profit, Number(item.purchase_price)) : null;
+  const photoUrl = item.image_path
+    ? (await supabase.storage.from("fotos").createSignedUrl(item.image_path, 3600)).data?.signedUrl ?? null
+    : null;
 
   return (
     <div className="space-y-4">
+      {photoUrl && (
+        // eslint-disable-next-line @next/next/no-img-element -- link assinado e temporário do Supabase
+        <img src={photoUrl} alt="" className="aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-black/10" />
+      )}
       <div>
-        <Link href="/" className="text-sm text-zinc-500">
-          ← Stock
-        </Link>
         <h1 className="mt-1 text-2xl font-bold">{itemTitle(item)}</h1>
         <div className="mt-2 flex flex-wrap gap-1">
           <span

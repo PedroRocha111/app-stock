@@ -68,6 +68,7 @@ export type ItemOverview = {
   sale_platform_name: string | null;
   net_profit: number | null;
   listed_platform_ids: string[];
+  image_path: string | null;
   all_platform_ids: string[];
 };
 

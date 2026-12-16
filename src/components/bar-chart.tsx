@@ -16,6 +16,7 @@ export function BarChart({
   selectedKey,
   labelEvery = 1,
   ariaLabel,
+  tone = "profit",
 }: {
   bars: Bar[];
   height?: number;
@@ -23,6 +24,8 @@ export function BarChart({
   selectedKey?: string;
   labelEvery?: number;
   ariaLabel: string;
+  /** profit: verde/vermelho conforme o sinal; spend: uma só cor para gastos. */
+  tone?: "profit" | "spend";
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const W = 100 * bars.length;
@@ -62,7 +65,7 @@ export function BarChart({
                 width={barW}
                 height={h}
                 rx={4}
-                className={`${neg ? "fill-rose-500" : "fill-emerald-600"} transition-opacity`}
+                className={`${tone === "spend" ? "fill-amber-500" : neg ? "fill-rose-500" : "fill-emerald-600"} transition-opacity`}
                 opacity={dim ? 0.35 : 1}
               />
               {/* Área de toque maior que a barra */}
