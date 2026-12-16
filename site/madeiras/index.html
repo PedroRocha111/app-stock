@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Builder Madeiras</title>
+<meta name="description" content="Stock Builder para serrações, armazéns de madeira e carpintarias: stock em m³, m² e peças, encomendas por medida, cortes, sobras e lucro por trabalho.">
+<!-- Configuração: endereço da app e email que recebe os pedidos. -->
+<meta name="sb:app-url" content="https://app-stock-tau.vercel.app">
+<meta name="sb:contact-email" content="">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/setor.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#topo" aria-label="Stock Builder Madeiras, início"><span class="mk"></span><span class="wm"><b>STOCK</b><i>BUILDER</i></span><span class="badge">MADEIRAS</span></a>
+    <nav class="links" aria-label="Secções"><a href="#armazem">Armazém</a><a href="#calculo">Por medida</a><a href="#encomendas">Encomendas</a><a href="#equipa">Equipa</a><a href="../">Stock Builder</a></nav>
+    <a class="btn ghost" data-app="/login" href="#">Entrar</a>
+    <a class="btn solid" href="#contacto">Pedir demonstração</a>
+  </div>
+</header>
+
+<main id="topo">
+<section class="band dark" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="htop has-scene">
+      <div>
+        <h1>A madeira do armazém e as peças por medida, ao metro cúbico.</h1>
+        <p class="lead">Madeira e painéis em m³, m² e peças, com espécie, secção e humidade. Calcula o preço de uma encomenda por medida, regista os cortes e as sobras, e sabe quanto ganhas em cada trabalho.</p>
+        <div class="hcta"><a class="btn solid" href="#contacto">Pedir demonstração</a><a class="btn" href="#calculo">Calcular uma encomenda por medida</a></div>
+      </div>
+      <div class="scene"><svg viewBox="0 96 420 204" role="img" aria-label="Serra circular a cortar uma tábua de madeira, com as peças cortadas empilhadas">
+  <defs><clipPath id="mesa"><rect x="0" y="0" width="420" height="208"/></clipPath></defs>
+  <g clip-path="url(#mesa)"><g class="md-blade"><polygon points="294.0,208.0 283.5,215.0 291.8,224.6 279.9,228.7 285.4,240.0 272.8,240.9 275.3,253.3 262.9,250.8 262.0,263.4 250.7,257.9 246.6,269.8 237.0,261.5 230.0,272.0 223.0,261.5 213.4,269.8 209.3,257.9 198.0,263.4 197.1,250.8 184.7,253.3 187.2,240.9 174.6,240.0 180.1,228.7 168.2,224.6 176.5,215.0 166.0,208.0 176.5,201.0 168.2,191.4 180.1,187.3 174.6,176.0 187.2,175.1 184.7,162.7 197.1,165.2 198.0,152.6 209.3,158.1 213.4,146.2 223.0,154.5 230.0,144.0 237.0,154.5 246.6,146.2 250.7,158.1 262.0,152.6 262.9,165.2 275.3,162.7 272.8,175.1 285.4,176.0 279.9,187.3 291.8,191.4 283.5,201.0" fill="#bdbdb9"/><circle cx="230" cy="208" r="40" fill="#8d8d89"/><circle cx="230" cy="208" r="9" fill="#0a0a0a"/><path d="M230 176v-14 M230 240v14 M198 208h-14 M262 208h14" stroke="#0a0a0a" stroke-width="4"/></g></g>
+  <rect x="20" y="208" width="380" height="12" fill="currentColor"/>
+  <path d="M60 220v72 M360 220v72 M40 292h340" stroke="currentColor" stroke-width="6"/>
+  <g class="md-plank"><rect x="-40" y="188" width="200" height="20" fill="#d9a35b"/><path d="M-30 196h60 M40 200h70 M120 194h30" stroke="#a8743a" stroke-width="2"/></g>
+  <g class="md-dust" fill="#d9a35b"><circle cx="244" cy="184" r="3"/><circle cx="250" cy="178" r="2"/><circle cx="240" cy="176" r="2.5"/><circle cx="256" cy="186" r="2"/></g>
+  <g class="md-stack"><rect x="300" y="186" width="90" height="10" fill="#d9a35b"/><rect x="304" y="174" width="90" height="10" fill="#c98f47"/><rect class="md-new" x="300" y="162" width="90" height="10" fill="#d9a35b"/></g>
+  <g fill="currentColor"><rect x="300" y="198" width="90" height="10"/></g>
+  <g class="md-tag"><rect x="306" y="120" width="84" height="30" rx="15" fill="#2ecc80"/><text x="348" y="141" text-anchor="middle" font-family="Geist, sans-serif" font-weight="800" font-size="15" fill="#0a0a0a">0,231 m³</text></g>
+</svg></div>
+    </div>
+    <div class="facts3"><div><strong>Stock em m³ e em peças</strong>Cada lote com espécie, secção e humidade.</div><div><strong>Encomendas por medida</strong>Preço, prazo e estado de cada trabalho.</div><div><strong>Sobras aproveitadas</strong>Cada corte devolve ao stock o que sobra, com medida.</div></div>
+    <p class="note"><span><b>Versão para madeiras e carpintarias em preparação.</b> O essencial do Stock Builder (stock, custos, margens e exportação para Excel) já funciona. O que é próprio do setor está marcado como em desenvolvimento.</span></p>
+
+    <div class="win" aria-label="Exemplo do ecrã principal">
+      <div class="bar"><i></i><i></i><i></i><span>Stock Builder Madeiras · Parque</span></div>
+      <div class="screen">
+        <div class="k"><small>Madeira em armazém</small><b>64,8 m³</b><em>e 210 placas</em></div><div class="k"><small>Valor em stock</small><b>41 250 €</b><em>a preço de custo</em></div><div class="k"><small>Encomendas em produção</small><b style="color:var(--up)">9</b><em>3 para esta semana</em></div><div class="k"><small>Sobras reutilizáveis</small><b>2,1 m³</b><em>87 peças</em></div>
+        <div class="pane"><h4>Encomendas por medida <span>agora</span></h4><ul class="list" id="left"></ul></div>
+        <div class="pane"><h4>Parque <span>por espécie e secção</span></h4><ul class="list"><li><span class="slot">M³</span><p>Pinho nacional seco 200×50<small>6,4 m³ · 412 peças</small></p><b style="color:var(--mute)">2 528 €</b></li><li><span class="slot">M³</span><p>Carvalho francês 27 mm<small>2,1 m³</small></p><b style="color:var(--mute)">3 465 €</b></li><li><span class="slot">PL</span><p>MDF hidrófugo 19 mm 2440×1220<small>84 placas</small></p><b style="color:var(--mute)">2 268 €</b></li><li><span class="slot">SOB</span><p>Sobras de carvalho<small>0,3 m³ · 26 peças com medida</small></p><b style="color:var(--up)">495 €</b></li></ul></div>
+      </div>
+    </div>
+    <p class="sample">Dados de exemplo.</p>
+  </div>
+</section>
+
+<section class="band" aria-label="Espécies e materiais">
+  <div class="wrap carr">
+    <p>Madeira maciça e painéis, cada um na sua unidade: m³, m², metro linear ou placa.</p>
+    <div class="marq"><ul><li>Pinho</li><li>Eucalipto</li><li>Carvalho</li><li>Castanho</li><li>Faia</li><li>MDF</li><li>Contraplacado</li><li>Aglomerado</li><li>OSB</li></ul></div>
+  </div>
+</section>
+
+<section class="band paper" id="armazem">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Cada lote com espécie, secção e humidade.</h2>
+      <p class="lead">Pinho a 12% de humidade não é o mesmo que pinho acabado de serrar. O Stock Builder guarda o que interessa em cada lote, para venderes a madeira certa ao preço certo.</p>
+    </div>
+    <div class="dev">
+      <article class="unit">
+        <header><div><h3>Pinho nacional · 200×50 mm</h3><span style="color:var(--mute)">Seco em estufa · lote 24-07</span></div><span class="tag live">Em stock</span></header>
+        <dl><dt>Stock</dt><dd>6,4 m³</dd><dt>Peças</dt><dd>412 (de 2,4 a 4 m)</dd><dt>Humidade</dt><dd>12 a 14%</dd><dt>Custo médio</dt><dd>395 €/m³</dd><dt>Preço de venda</dt><dd>610 €/m³</dd><dt>Margem</dt><dd style="color:var(--up)">+54%</dd></dl>
+        <div><div class="row" style="font-size:14px;margin-bottom:6px"><span style="color:var(--mute)">Ocupação do parque</span><b>64%</b></div><div class="batt"><i style="width:64%"></i></div></div>
+        <p class="sample" style="padding:0;margin:0">Ficha de exemplo.</p>
+      </article>
+      <ul class="checks"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>m³, m², metro linear e peças</b><span>O stock conta em volume e em peças ao mesmo tempo. <span class="tag">Em desenvolvimento</span></span></div></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Espécie, secção, qualidade e humidade</b><span>Em cada lote, para não haver trocas. <span class="tag">Em desenvolvimento</span></span></div></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Cortes e sobras</b><span>Cada corte regista o que sobrou, e as sobras ficam em stock com medida. <span class="tag">Em desenvolvimento</span></span></div></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Etiquetas por lote</b><span>Código em cada lote para dar saídas mais depressa. <span class="tag">Em desenvolvimento</span></span></div></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Custo, preço e lucro</b><span>Lucro líquido por venda e exportação para Excel, como já hoje na app.</span></div></li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="calculo">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Quanto cobrar por uma encomenda por medida?</h2>
+      <p class="lead">Escolhe a madeira, as medidas e o número de peças. O Stock Builder calcula o volume, junta o desperdício de corte e o acabamento, e dá-te o preço com a margem que queres.</p>
+    </div>
+    <div class="trade">
+      <div class="ctl">
+        <label for="cMad">Madeira<select id="cMad"></select></label>
+        <div class="mini-in"><label for="cL">Comprimento (mm)<input id="cL" type="number" min="1" value="2400" inputmode="numeric"></label><label for="cW">Largura (mm)<input id="cW" type="number" min="1" value="95" inputmode="numeric"></label><label for="cT">Espessura (mm)<input id="cT" type="number" min="1" value="22" inputmode="numeric"></label></div>
+        <div class="mini-in"><label for="cN">Peças<input id="cN" type="number" min="1" value="40" inputmode="numeric"></label><label for="cD">Desperdício<select id="cD"><option value="10">10%</option><option value="15" selected>15%</option><option value="20">20%</option><option value="25">25%</option></select></label><label for="cM">Margem<select id="cM"><option value="20">20%</option><option value="30" selected>30%</option><option value="40">40%</option><option value="50">50%</option></select></label></div>
+        <label for="cA">Corte e acabamento por peça (€)<input id="cA" type="number" min="0" step="0.5" value="1.5" inputmode="decimal"></label>
+        <p class="sample" style="padding:0;margin:0">Valores de exemplo. Na app usa os teus custos e preços.</p>
+      </div>
+      <div class="out" aria-live="polite">
+        <span>Preço da encomenda</span>
+        <div class="big" id="cBig">—</div>
+        <div class="rows" id="cRows"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="encomendas">
+  <div class="wrap">
+    <div class="head2">
+      <div><span class="tag">Em desenvolvimento</span><h2>Da serração ao cliente, com cada corte contado.</h2></div>
+      <p class="lead">Os lotes chegam dos fornecedores, as encomendas chegam com medidas, e as sobras acumulam-se no canto da oficina. Tudo passa a ter registo e valor.</p>
+    </div>
+    <ol class="route" id="route"><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/></svg></span><h3>Compra</h3><p>Lote com espécie, secção, humidade e custo.</p></li><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16 M21 4v16 M3 9h18 M3 15h18 M7 9V6h4v3 M13 15v-4h4v4"/></svg></span><h3>Arruma</h3><p>No parque, por espécie e secção.</p></li><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l12-12 4 4L7 21H3z M9 11l2 2 M12 8l2 2"/></svg></span><h3>Corta</h3><p>Para cada encomenda por medida.</p></li><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4l3-5 M17 19h3l-3-5 M12 4l-2 4h4z M7 14l5-10 5 10"/></svg></span><h3>Aproveita</h3><p>As sobras com medida voltam ao stock.</p></li><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2z M14 10h4l4 4v2h-8 M6 19a2 2 0 100-4 2 2 0 000 4z M18 19a2 2 0 100-4 2 2 0 000 4z"/></svg></span><h3>Entrega</h3><p>E vês o lucro de cada trabalho.</p></li></ol>
+    <div class="pk">
+      <article class="card">
+        <h3>Madeira vendida este trimestre</h3>
+        <div class="hb"><div><span>Pinho</span><i data-w="100.0%" style="width:100.0%"></i><b>18,4 m³</b></div><div><span>Eucalipto</span><i data-w="52.2%" style="width:52.2%"></i><b>9,6 m³</b></div><div><span>Carvalho</span><i data-w="22.8%" style="width:22.8%"></i><b>4,2 m³</b></div><div><span>Castanho</span><i data-w="15.2%" style="width:15.2%"></i><b>2,8 m³</b></div><div><span>Faia</span><i data-w="6.0%" style="width:6.0%"></i><b>1,1 m³</b></div></div>
+        <p class="sample" style="padding:0;margin:0">Exemplo.</p>
+      </article>
+      <article class="card">
+        <h3>Encomendas de clientes e a fornecedores</h3>
+        <p>Cada encomenda tem medidas, prazo e estado. Quando a madeira do fornecedor atrasa, vês logo que trabalhos ficam parados.</p>
+        <div class="row" style="font-size:15px"><span>E-229 · tampo de carvalho</span><b style="color:var(--up)">+182,00 €</b></div><div class="row" style="font-size:15px;color:var(--mute)"><span>Contraplacado de bétula · atrasado</span><b>afeta 2 trabalhos</b></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="equipa">
+  <div class="wrap">
+    <div class="head2">
+      <div><span class="tag">Em desenvolvimento</span><h2>Escritório e oficina, cada um com o seu acesso.</h2></div>
+      <p class="lead">Na oficina registam-se cortes e sobras. No escritório fazem-se orçamentos e encomendas. A gerência vê margens por trabalho e por espécie.</p>
+    </div>
+    <div class="team">
+      <article class="f">
+        <h3>Permissões por função</h3>
+        <div class="scroll"><table class="perm"><thead><tr><th>Pode</th><th>Gerência</th><th>Oficina</th><th>Comercial</th></tr></thead><tbody><tr><td>Dar entradas, cortes e sobras</td><td class="y">Sim</td><td class="y">Sim</td><td class="n">—</td></tr><tr><td>Ver a fila de encomendas</td><td class="y">Sim</td><td class="y">Sim</td><td class="y">Sim</td></tr><tr><td>Fazer orçamentos e encomendas</td><td class="y">Sim</td><td class="n">—</td><td class="y">Sim</td></tr><tr><td>Ver custos e margens</td><td class="y">Sim</td><td class="n">—</td><td class="y">Sim</td></tr><tr><td>Gerir utilizadores</td><td class="y">Sim</td><td class="n">—</td><td class="n">—</td></tr></tbody></table></div>
+      </article>
+      <div style="display:grid;gap:22px"><article class="f"><h3>Parque e armazéns</h3><p>Stock separado por parque, armazém ou oficina.</p></article><article class="f"><h3>Relatório por espécie</h3><p>Volume comprado, vendido e sobras de cada madeira.</p></article></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="perguntas">
+  <div class="wrap faq">
+    <h2>Perguntas frequentes</h2>
+    <div><details open><summary>Substitui o meu programa de faturação?</summary><p>Não. O Stock Builder trata do stock, das encomendas e das margens. As faturas certificadas continuam a sair do teu programa de faturação.</p></details><details><summary>Serve para uma carpintaria que só compra madeira?</summary><p>Sim. Sabes o que tens em stock, o que gastaste em cada trabalho e quanto ganhaste.</p></details><details><summary>Converte peças em metros cúbicos?</summary><p>O cálculo por medida está nesta página. A conversão automática do stock entre peças e m³ está em desenvolvimento.</p></details><details><summary>O que já funciona hoje?</summary><p>Stock, custo, preço de venda, lucro por venda, finanças e exportação para Excel. O que é específico das madeiras está marcado como em desenvolvimento.</p></details><details><summary>Os dados da empresa ficam protegidos?</summary><p>Cada conta só vê os seus próprios dados, e a regra é aplicada na base de dados, não apenas na app.</p></details></div>
+  </div>
+</section>
+
+<section class="band dark" id="contacto">
+  <div class="wrap contact">
+    <div>
+      <h2>Procuramos as primeiras serrações, armazéns de madeira e carpintarias.</h2>
+      <p class="lead">Começamos pelo Porto. Os primeiros parceiros ajudam a definir esta versão e têm acesso antecipado a tudo o que estamos a construir.</p>
+      <div class="cl"><div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Visita ou demonstração online.</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Ajudamos a trazer o stock que já tens em Excel.</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Contacto direto com quem faz o produto.</span></div></div>
+    </div>
+    <form id="form" novalidate>
+      <label for="fNome">Nome<input id="fNome" name="nome" autocomplete="name" required></label>
+      <label for="fEmpresa">Empresa<input id="fEmpresa" name="empresa" autocomplete="organization"></label>
+      <label for="fEmail">Email<input id="fEmail" name="email" type="email" autocomplete="email" required></label>
+      <label for="fTel">Telefone<input id="fTel" name="telefone" type="tel" autocomplete="tel"></label>
+      <label for="fAt">Atividade<select id="fAt" name="Atividade"><option>Serração</option><option>Armazém de madeiras</option><option>Carpintaria</option><option>Marcenaria</option><option>Outro</option></select></label>
+      <label for="fEnc">Encomendas por medida por semana<select id="fEnc" name="Encomendas por medida por semana"><option>Até 5</option><option>5 a 20</option><option>Mais de 20</option></select></label>
+      <label class="full" for="fMsg">Mensagem<textarea id="fMsg" name="mensagem" placeholder="Localidade, que madeiras trabalhas, como controlas o stock hoje…"></textarea></label>
+      <p class="err" id="fErr" hidden></p>
+      <button class="btn solid full" type="submit">Quero ser parceiro</button>
+      <p class="ok" id="fOk" hidden></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="band dark" style="padding-block:36px">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="Stock Builder"><span class="mk"></span><span class="wm"><b>STOCK</b><i>BUILDER</i></span></a>
+    <nav aria-label="Rodapé"><a href="../">Stock Builder</a><a href="../lojas/">Lojas de tecnologia</a><a href="../construcao/">Construção e materiais</a><a href="../restauracao/">Restauração</a><a data-app="/privacidade" href="#">Privacidade</a><a data-app="/termos" href="#">Termos</a></nav>
+    <small>© 2026 Stock Builder</small>
+  </div>
+</footer>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const eur = (v, d = 0) => v.toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/\u00a0|\u202f/g, " ") + " €";
+const num = (v, d = 0) => v.toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/\u00a0|\u202f/g, " ");
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ARM = "M10,178 L160,178 C184,178 194,162 190,138 L178,66 C182,42 170,22 146,20 C124,18 110,30 112,46 C113,56 120,62 130,64 L142,108 C138,80 120,62 96,64 C68,66 50,90 42,114 C34,120 20,124 10,126 Z";
+let n = 0;
+document.querySelectorAll(".mk").forEach((el) => {
+  const id = "sb" + n++;
+  el.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="${id}a"><path d="${ARM}"/></clipPath><clipPath id="${id}l"><rect width="100" height="200"/></clipPath></defs><path d="${ARM}" fill="currentColor" clip-path="url(#${id}l)"/><g clip-path="url(#${id}a)" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M100,150 H138 V118 H168 M100,170 H158 V140 M100,96 H122 V70 H158 M132,44 H160"/></g><g clip-path="url(#${id}a)" fill="currentColor"><circle cx="168" cy="118" r="7"/><circle cx="158" cy="140" r="7"/><circle cx="158" cy="70" r="7"/><circle cx="160" cy="44" r="7"/><circle cx="122" cy="96" r="5"/></g><path d="${ARM}" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg>`;
+});
+const APP = (document.querySelector('meta[name="sb:app-url"]')?.content || "").replace(/\/$/, "");
+document.querySelectorAll("[data-app]").forEach((a) => { a.href = APP + a.dataset.app; });
+
+/* Ecrã: lista animada (exemplo) */
+const rows = [{"tag":"E-231","t":"Carpintaria · 40 réguas de pinho 2400×95×22","s":"cortar hoje","e":"Em corte","k":"wait"},{"tag":"E-229","t":"Particular · tampo de carvalho 1800×800×40","s":"pronto · avisar cliente","e":"Pronto","k":"done"},{"tag":"E-232","t":"Obra Gaia · vigas de pinho tratado 4000×200×80","s":"entrega sexta-feira","e":"Agendado","k":"wait"},{"tag":"FORN","t":"Contraplacado de bétula 18 mm · 30 placas","s":"atrasado 2 dias","e":"Atrasado","k":"late"},{"tag":"E-233","t":"Marcenaria · 12 prateleiras de castanho","s":"orçamento aceite","e":"Novo","k":"wait"}];
+const lbl = (r) => `<li><span class="slot">${esc(r.tag)}</span><p>${esc(r.t)}<small>${esc(r.s)}</small></p><span class="st ${r.k}">${esc(r.e)}</span></li>`;
+const left = $("#left");
+const drawL = () => { left.innerHTML = rows.slice(0, 4).map(lbl).join(""); };
+drawL();
+if (!reduce) setInterval(() => { if (document.hidden) return; rows.unshift(rows.pop()); drawL(); }, 3200);
+
+/* Números a contar */
+const tween = (el, to, fmt, ms = 700) => {
+  if (reduce) { el.textContent = fmt(to); el._v = to; return; }
+  const from = el._v ?? 0, t0 = performance.now();
+  cancelAnimationFrame(el._raf);
+  const step = (t) => { const k = Math.min(1, (t - t0) / ms), e = 1 - (1 - k) ** 3; el.textContent = fmt(from + (to - from) * e); if (k < 1) el._raf = requestAnimationFrame(step); };
+  el._v = to; el._raf = requestAnimationFrame(step);
+};
+document.querySelectorAll(".k b").forEach((el) => {
+  const m = el.textContent.match(/^([^d]*)([d ]+(?:,d+)?)(.*)$/);
+  if (!m) return;
+  const dec = (m[2].split(",")[1] || "").length, val = Number(m[2].replace(/ /g, "").replace(",", "."));
+  tween(el, val, (v) => m[1] + num(v, dec) + m[3], 1400);
+});
+const setBig = (v, fmt) => tween($("#cBig"), v, fmt, 500);
+
+/* Barras a crescer quando aparecem */
+const bars = [...document.querySelectorAll(".hb i")];
+if (!reduce && "IntersectionObserver" in window) {
+  bars.forEach((b) => { b.style.width = "0"; });
+  const barObs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { [...e.target.querySelectorAll("i")].forEach((b, i) => setTimeout(() => { b.style.width = b.dataset.w; }, i * 120)); barObs.unobserve(e.target); } }), { threshold: .3 });
+  document.querySelectorAll(".hb").forEach((h) => barObs.observe(h));
+}
+
+/* Percurso: passo ativo */
+const route = $("#route"), steps = [...route.children];
+let cur = 0, auto = true;
+const setStep = (i) => { cur = i; steps.forEach((li, j) => li.classList.toggle("on", j <= i)); route.style.setProperty("--p", String(i / (steps.length - 1))); };
+steps.forEach((li, i) => { const go = () => { auto = false; setStep(i); }; li.addEventListener("click", go); li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
+setStep(reduce ? steps.length - 1 : 0);
+if (!reduce) setInterval(() => { if (auto && !document.hidden) setStep((cur + 1) % steps.length); }, 2200);
+
+/* Faixa em movimento */
+const mq = document.querySelector(".marq ul");
+if (mq && !reduce) { mq.insertAdjacentHTML("beforeend", mq.innerHTML); mq.parentElement.classList.add("run"); }
+
+/* Cálculo */
+(({ $, eur, num, esc, setBig }) => {
+        const mads = [["Pinho nacional seco", 395], ["Eucalipto", 330], ["Faia", 980], ["Castanho", 1250], ["Carvalho francês", 1650]];
+        const sel = $("#cMad");
+        sel.innerHTML = mads.map(([n, p], i) => `<option value="${i}">${esc(n)} · ${num(p)} €/m³</option>`).join("");
+        const v = (s) => Math.max(0, Number($(s).value) || 0);
+        const go = () => {
+          const price = mads[sel.value][1], vol = (v("#cL") * v("#cW") * v("#cT") / 1e9) * v("#cN");
+          const volw = vol * (1 + v("#cD") / 100), wood = volw * price, lab = v("#cA") * v("#cN"), cost = wood + lab, total = cost * (1 + v("#cM") / 100);
+          setBig(total, (v) => eur(v));
+          $("#cRows").innerHTML = [["Volume das peças", num(vol, 3) + " m³"], ["Volume com desperdício", num(volw, 3) + " m³"], ["Madeira", eur(wood, 2)], ["Corte e acabamento", eur(lab, 2)], ["Lucro", "+" + eur(total - cost, 2)], ["Preço por peça", eur(total / Math.max(1, v("#cN")), 2)]]
+            .map(([a, b]) => `<div class="row"><span>${a}</span><b>${b}</b></div>`).join("");
+        };
+        ["#cMad", "#cL", "#cW", "#cT", "#cN", "#cD", "#cM", "#cA"].forEach((s) => $(s).addEventListener("input", go));
+        go();
+      })({ $, eur, num, esc, setBig });
+
+/* Formulário */
+const MAIL = document.querySelector('meta[name="sb:contact-email"]')?.content || "";
+$("#form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target, err = $("#fErr"), ok = $("#fOk");
+  const nome = f.nome.value.trim(), email = f.email.value.trim();
+  err.hidden = true; ok.hidden = true;
+  if (!nome || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = "Indica o teu nome e um email válido."; err.hidden = false; return; }
+  const extra = [...f.querySelectorAll("select")].map((s) => s.name + ": " + s.value).join("\n");
+  const body = `Nome: ${nome}\nEmpresa: ${f.empresa.value}\nEmail: ${email}\nTelefone: ${f.telefone.value}\n${extra}\n\n${f.mensagem.value}`;
+  if (MAIL) {
+    location.href = `mailto:${MAIL}?subject=${encodeURIComponent("Parceiro madeiras e carpintarias · " + (f.empresa.value || nome))}&body=${encodeURIComponent(body)}`;
+    ok.textContent = `Obrigado, ${nome}. Abrimos o teu email com o pedido pronto a enviar para ${MAIL}.`;
+  } else {
+    ok.textContent = `Obrigado, ${nome}. Esta é uma pré-visualização: o envio do pedido fica ligado quando o site for publicado.`;
+  }
+  ok.hidden = false;
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Builder Construção</title>
+<meta name="description" content="Stock Builder para construção e lojas de materiais: stock ao saco, ao metro e à palete, material reservado por obra, encomendas a fornecedores, entregas em obra e margem de cada obra.">
+<!-- Configuração: endereço da app e email que recebe os pedidos. -->
+<meta name="sb:app-url" content="https://app-stock-tau.vercel.app">
+<meta name="sb:contact-email" content="">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/setor.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#topo" aria-label="Stock Builder Construção, início"><span class="mk"></span><span class="wm"><b>STOCK</b><i>BUILDER</i></span><span class="badge">CONSTRUÇÃO</span></a>
+    <nav class="links" aria-label="Secções"><a href="#materiais">Materiais</a><a href="#calculo">Orçamento</a><a href="#obras">Obras</a><a href="#equipa">Equipa</a><a href="../">Stock Builder</a></nav>
+    <a class="btn ghost" data-app="/login" href="#">Entrar</a>
+    <a class="btn solid" href="#contacto">Pedir demonstração</a>
+  </div>
+</header>
+
+<main id="topo">
+<section class="band dark" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="htop has-scene">
+      <div>
+        <h1>Os materiais da loja e das obras, contados ao saco e ao metro.</h1>
+        <p class="lead">Stock à unidade, ao m², ao metro, ao quilo ou à palete. Material reservado para cada obra, encomendas a fornecedores e entregas em obra. Sabes o que tens no armazém, o que já saiu e quanto ganhaste em cada obra.</p>
+        <div class="hcta"><a class="btn solid" href="#contacto">Pedir demonstração</a><a class="btn" href="#calculo">Fazer um orçamento de material</a></div>
+      </div>
+      <div class="scene"><svg viewBox="0 0 420 320" role="img" aria-label="Grua a levar uma palete de tijolos para um prédio em obra">
+  <defs><clipPath id="cabo"><rect x="0" y="60" width="420" height="260"/></clipPath></defs>
+  <rect x="0" y="292" width="420" height="5" fill="currentColor"/>
+  <g fill="none" stroke="#4a4a4a" stroke-width="3"><rect x="232" y="104" width="150" height="188"/><path d="M232 151h150 M232 198h150 M232 245h150 M282 104v188 M332 104v188"/></g>
+  <rect x="232" y="245" width="150" height="47" fill="currentColor"/>
+  <rect x="232" y="198" width="150" height="47" fill="currentColor" opacity=".85"/>
+  <rect class="sc-floor" x="232" y="151" width="150" height="47" fill="#2ecc80"/>
+  <g fill="#0a0a0a"><rect x="246" y="258" width="22" height="22"/><rect x="296" y="258" width="22" height="22"/><rect x="346" y="258" width="22" height="22"/><rect x="246" y="211" width="22" height="22"/><rect x="296" y="211" width="22" height="22"/><rect x="346" y="211" width="22" height="22"/></g>
+  <g stroke="currentColor" stroke-width="4" fill="none" stroke-linejoin="round"><path d="M110 292V52 M134 292V52 M110 292L134 262L110 232L134 202L110 172L134 142L110 112L134 82L110 52"/><path d="M40 52H400 M40 64H400 M122 52V18 M122 18L40 52 M122 18L400 52"/></g>
+  <rect x="42" y="64" width="44" height="34" fill="currentColor"/>
+  <rect x="98" y="270" width="48" height="22" fill="currentColor"/>
+  <g class="sc-trolley">
+    <rect x="292" y="64" width="26" height="9" fill="#2ecc80"/>
+    <g clip-path="url(#cabo)"><g class="sc-hoist">
+      <path d="M305 -200V100" stroke="currentColor" stroke-width="2.5"/>
+      <path d="M298 100h14l-7 10z" fill="currentColor"/>
+      <g class="sc-load"><path d="M286 110h38" stroke="currentColor" stroke-width="2"/><rect x="282" y="112" width="46" height="26" fill="#b5542f"/><path d="M282 121h46 M282 129h46 M297 112v9 M313 112v9 M290 121v8 M305 121v8 M320 121v8 M297 129v9 M313 129v9" stroke="#0a0a0a" stroke-width="1.6"/><rect x="280" y="138" width="50" height="5" fill="#8a6a3d"/></g>
+    </g></g>
+  </g>
+</svg></div>
+    </div>
+    <div class="facts3"><div><strong>Cada material na sua unidade</strong>Compras à palete, vendes à caixa, o stock conta em m².</div><div><strong>Material por obra</strong>O que foi para cada obra e o que voltou.</div><div><strong>Encomendas e entregas</strong>Do fornecedor ao armazém e do armazém à obra.</div></div>
+    <p class="note"><span><b>Versão para construção e materiais em preparação.</b> O essencial do Stock Builder (stock, custos, margens e exportação para Excel) já funciona. O que é próprio do setor está marcado como em desenvolvimento.</span></p>
+
+    <div class="win" aria-label="Exemplo do ecrã principal">
+      <div class="bar"><i></i><i></i><i></i><span>Stock Builder Construção · Armazém</span></div>
+      <div class="screen">
+        <div class="k"><small>Valor em armazém</small><b>48 720 €</b><em>1 214 referências</em></div><div class="k"><small>Margem este mês</small><b style="color:var(--up)">6 940 €</b><em>31 vendas e 3 obras</em></div><div class="k"><small>Obras ativas</small><b>7</b><em>2 a fechar esta semana</em></div><div class="k"><small>Entregas hoje</small><b>4</b><em>1 à espera de camião</em></div>
+        <div class="pane"><h4>Encomendas e entregas <span>agora</span></h4><ul class="list" id="left"></ul></div>
+        <div class="pane"><h4>Armazém <span>na unidade certa</span></h4><ul class="list"><li><span class="slot">SC</span><p>Cimento CEM II 32,5 · 25 kg<small>18 sacos · mínimo 40</small></p><b style="color:var(--down)">88 €</b></li><li><span class="slot">UN</span><p>Tijolo 30×20×11<small>2 300 un · 4 paletes</small></p><b style="color:var(--mute)">966 €</b></li><li><span class="slot">M²</span><p>Pavimento cerâmico 60×60<small>212 m² · lote L-2311</small></p><b style="color:var(--mute)">2 417 €</b></li><li><span class="slot">T</span><p>Varão A500 Ø12<small>1,4 t</small></p><b style="color:var(--mute)">1 260 €</b></li></ul></div>
+      </div>
+    </div>
+    <p class="sample">Dados de exemplo.</p>
+  </div>
+</section>
+
+<section class="band" aria-label="Unidades">
+  <div class="wrap carr">
+    <p>Compras e vendes em unidades diferentes? O Stock Builder converte e mantém o stock certo.</p>
+    <div class="marq"><ul><li>un</li><li>saco</li><li>m</li><li>m²</li><li>m³</li><li>kg</li><li>t</li><li>palete</li><li>lata</li></ul></div>
+  </div>
+</section>
+
+<section class="band paper" id="materiais">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Cada material com lote, unidade e destino.</h2>
+      <p class="lead">No cerâmico, o lote e a tonalidade contam. No cimento, conta o mínimo em armazém. Cada referência guarda o que precisas para não faltar nem sobrar.</p>
+    </div>
+    <div class="dev">
+      <article class="unit">
+        <header><div><h3>Pavimento cerâmico 60×60 · Cinza</h3><span style="color:var(--mute)">Lote L-2311 · Tonalidade B</span></div><span class="tag live">Em stock</span></header>
+        <dl><dt>Stock</dt><dd>212 m² (147 caixas de 1,44 m²)</dd><dt>Reservado para a obra OB-09</dt><dd>35 m²</dd><dt>Disponível</dt><dd>177 m²</dd><dt>Custo médio</dt><dd>11,40 €/m²</dd><dt>Preço de venda</dt><dd>18,90 €/m²</dd><dt>Margem</dt><dd style="color:var(--up)">+66%</dd></dl>
+        <div><div class="row" style="font-size:14px;margin-bottom:6px"><span style="color:var(--mute)">Reservado para obras</span><b>17%</b></div><div class="batt"><i style="width:17%"></i></div></div>
+        <p class="sample" style="padding:0;margin:0">Ficha de exemplo.</p>
+      </article>
+      <ul class="checks"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Unidades e conversões</b><span>Compras à palete, vendes à caixa e o stock conta em m², sem contas à mão. <span class="tag">Em desenvolvimento</span></span></div></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Lotes e tonalidades</b><span>Para não entregares duas tonalidades na mesma obra. <span class="tag">Em desenvolvimento</span></span></div></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Material reservado por obra</b><span>O que está reservado não aparece como disponível ao balcão. <span class="tag">Em desenvolvimento</span></span></div></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Mínimos e reposição</b><span>Avisa quando um material desce abaixo do mínimo. <span class="tag">Em desenvolvimento</span></span></div></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Custo, preço e margem</b><span>Lucro líquido em cada venda e exportação para Excel, como já hoje na app.</span></div></li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="calculo">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Quanto cobrar pelo material de uma obra?</h2>
+      <p class="lead">Escolhe o material, a quantidade, o desperdício e a margem. O Stock Builder dá-te o preço para o cliente e o lucro, a partir do custo médio em armazém.</p>
+    </div>
+    <div class="trade">
+      <div class="ctl">
+        <label for="cMat">Material<select id="cMat"></select></label>
+        <div class="mini-in"><label for="cQtd">Quantidade<input id="cQtd" type="number" min="1" step="1" value="80" inputmode="decimal"></label><label for="cDes">Desperdício<select id="cDes"><option value="0">0%</option><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option></select></label><label for="cMar">Margem<select id="cMar"><option value="15">15%</option><option value="25" selected>25%</option><option value="35">35%</option><option value="50">50%</option></select></label></div>
+        <p class="sample" style="padding:0;margin:0">Valores de exemplo. Na app usa os teus custos e preços.</p>
+      </div>
+      <div class="out" aria-live="polite">
+        <span>Preço do material para o cliente</span>
+        <div class="big" id="cBig">—</div>
+        <div class="rows" id="cRows"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="obras">
+  <div class="wrap">
+    <div class="head2">
+      <div><span class="tag">Em desenvolvimento</span><h2>Do fornecedor à obra, sem perder o rasto.</h2></div>
+      <p class="lead">As encomendas aos fornecedores chegam por transportadoras diferentes e o material sai para várias obras ao mesmo tempo. Cada movimento fica registado com guia, data e obra.</p>
+    </div>
+    <ol class="route" id="route"><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6"/></svg></span><h3>Encomenda</h3><p>Ao fornecedor, a partir dos mínimos e das obras previstas.</p></li><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/></svg></span><h3>Recebe</h3><p>Confere a guia e dá entrada no armazém.</p></li><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16 M21 4v16 M3 9h18 M3 15h18 M7 9V6h4v3 M13 15v-4h4v4"/></svg></span><h3>Reserva</h3><p>Separa o material para cada obra.</p></li><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2z M14 10h4l4 4v2h-8 M6 19a2 2 0 100-4 2 2 0 000 4z M18 19a2 2 0 100-4 2 2 0 000 4z"/></svg></span><h3>Entrega</h3><p>Guia de saída para a obra, com data e quem levou.</p></li><li tabindex="0"><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/></svg></span><h3>Fecha a obra</h3><p>O que sobrou volta ao stock e vês o lucro da obra.</p></li></ol>
+    <div class="pk">
+      <article class="card">
+        <h3>Margem por obra este trimestre</h3>
+        <div class="hb"><div><span>Gondomar</span><i data-w="100.0%" style="width:100.0%"></i><b>3 420 €</b></div><div><span>Bonfim</span><i data-w="63.7%" style="width:63.7%"></i><b>2 180 €</b></div><div><span>Matosinhos</span><i data-w="48.0%" style="width:48.0%"></i><b>1 640 €</b></div><div><span>Maia</span><i data-w="28.7%" style="width:28.7%"></i><b>980 €</b></div><div><span>Foz</span><i data-w="17.8%" style="width:17.8%"></i><b>610 €</b></div></div>
+        <p class="sample" style="padding:0;margin:0">Exemplo.</p>
+      </article>
+      <article class="card">
+        <h3>Sobras e quebras</h3>
+        <p>O que sobra de uma obra volta ao stock pelo custo certo. As quebras ficam registadas como perda, para saberes quanto custam no fim do mês.</p>
+        <div class="row" style="font-size:15px"><span>Sobra · 6 m² de cerâmico da OB-09</span><b style="color:var(--up)">+68,40 €</b></div><div class="row" style="font-size:15px;color:var(--mute)"><span>Quebra · 2 placas de gesso partidas</span><b>−15,60 €</b></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="equipa">
+  <div class="wrap">
+    <div class="head2">
+      <div><span class="tag">Em desenvolvimento</span><h2>Armazém, balcão e gerência, cada um no seu lugar.</h2></div>
+      <p class="lead">Quem está no armazém dá entradas e saídas. O comercial faz orçamentos e reserva material. A gerência vê margens e relatórios.</p>
+    </div>
+    <div class="team">
+      <article class="f">
+        <h3>Permissões por função</h3>
+        <div class="scroll"><table class="perm"><thead><tr><th>Pode</th><th>Gerência</th><th>Armazém</th><th>Comercial</th></tr></thead><tbody><tr><td>Dar entradas e saídas de material</td><td class="y">Sim</td><td class="y">Sim</td><td class="n">—</td></tr><tr><td>Reservar material para obras</td><td class="y">Sim</td><td class="n">—</td><td class="y">Sim</td></tr><tr><td>Fazer orçamentos</td><td class="y">Sim</td><td class="n">—</td><td class="y">Sim</td></tr><tr><td>Ver custos e margens</td><td class="y">Sim</td><td class="n">—</td><td class="y">Sim</td></tr><tr><td>Gerir utilizadores</td><td class="y">Sim</td><td class="n">—</td><td class="n">—</td></tr></tbody></table></div>
+      </article>
+      <div style="display:grid;gap:22px"><article class="f"><h3>Vários armazéns</h3><p>Stock separado por armazém ou estaleiro, com transferências entre eles.</p></article><article class="f"><h3>Relatórios por obra</h3><p>Material gasto, sobras, quebras e margem de cada obra.</p></article></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="perguntas">
+  <div class="wrap faq">
+    <h2>Perguntas frequentes</h2>
+    <div><details open><summary>Substitui o meu programa de faturação?</summary><p>Não. O Stock Builder trata do stock, das obras e das margens. As faturas e guias certificadas continuam a sair do teu programa de faturação.</p></details><details><summary>Serve para empreiteiros sem loja?</summary><p>Sim. Um empreiteiro com armazém próprio usa-o para saber que material tem, o que foi para cada obra e quanto ganhou.</p></details><details><summary>Consigo comprar numa unidade e vender noutra?</summary><p>É uma das funcionalidades em desenvolvimento para este setor: comprar à palete, vender à caixa e ter o stock em m².</p></details><details><summary>O que já funciona hoje?</summary><p>Stock, custo, preço de venda, lucro por venda, finanças e exportação para Excel. O que é específico da construção está marcado como em desenvolvimento.</p></details><details><summary>Os dados da empresa ficam protegidos?</summary><p>Cada conta só vê os seus próprios dados, e a regra é aplicada na base de dados, não apenas na app.</p></details></div>
+  </div>
+</section>
+
+<section class="band dark" id="contacto">
+  <div class="wrap contact">
+    <div>
+      <h2>Procuramos as primeiras empresas de construção e lojas de materiais.</h2>
+      <p class="lead">Começamos pelo Porto. Os primeiros parceiros ajudam a definir esta versão e têm acesso antecipado a tudo o que estamos a construir.</p>
+      <div class="cl"><div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Visita ou demonstração online.</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Ajudamos a trazer o stock que já tens em Excel.</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Contacto direto com quem faz o produto.</span></div></div>
+    </div>
+    <form id="form" novalidate>
+      <label for="fNome">Nome<input id="fNome" name="nome" autocomplete="name" required></label>
+      <label for="fEmpresa">Empresa<input id="fEmpresa" name="empresa" autocomplete="organization"></label>
+      <label for="fEmail">Email<input id="fEmail" name="email" type="email" autocomplete="email" required></label>
+      <label for="fTel">Telefone<input id="fTel" name="telefone" type="tel" autocomplete="tel"></label>
+      <label for="fAt">Atividade<select id="fAt" name="Atividade"><option>Loja de materiais de construção</option><option>Empreiteiro</option><option>Armazém ou distribuidor</option><option>Outro</option></select></label>
+      <label for="fOb">Obras em simultâneo<select id="fOb" name="Obras em simultâneo"><option>1 a 3</option><option>4 a 10</option><option>Mais de 10</option><option>Não faço obras</option></select></label>
+      <label class="full" for="fMsg">Mensagem<textarea id="fMsg" name="mensagem" placeholder="Localidade, quantas referências tens em armazém, como controlas o stock hoje…"></textarea></label>
+      <p class="err" id="fErr" hidden></p>
+      <button class="btn solid full" type="submit">Quero ser parceiro</button>
+      <p class="ok" id="fOk" hidden></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="band dark" style="padding-block:36px">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="Stock Builder"><span class="mk"></span><span class="wm"><b>STOCK</b><i>BUILDER</i></span></a>
+    <nav aria-label="Rodapé"><a href="../">Stock Builder</a><a href="../lojas/">Lojas de tecnologia</a><a href="../restauracao/">Restauração</a><a href="../madeiras/">Madeiras e carpintarias</a><a data-app="/privacidade" href="#">Privacidade</a><a data-app="/termos" href="#">Termos</a></nav>
+    <small>© 2026 Stock Builder</small>
+  </div>
+</footer>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const eur = (v, d = 0) => v.toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/\u00a0|\u202f/g, " ") + " €";
+const num = (v, d = 0) => v.toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/\u00a0|\u202f/g, " ");
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ARM = "M10,178 L160,178 C184,178 194,162 190,138 L178,66 C182,42 170,22 146,20 C124,18 110,30 112,46 C113,56 120,62 130,64 L142,108 C138,80 120,62 96,64 C68,66 50,90 42,114 C34,120 20,124 10,126 Z";
+let n = 0;
+document.querySelectorAll(".mk").forEach((el) => {
+  const id = "sb" + n++;
+  el.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="${id}a"><path d="${ARM}"/></clipPath><clipPath id="${id}l"><rect width="100" height="200"/></clipPath></defs><path d="${ARM}" fill="currentColor" clip-path="url(#${id}l)"/><g clip-path="url(#${id}a)" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M100,150 H138 V118 H168 M100,170 H158 V140 M100,96 H122 V70 H158 M132,44 H160"/></g><g clip-path="url(#${id}a)" fill="currentColor"><circle cx="168" cy="118" r="7"/><circle cx="158" cy="140" r="7"/><circle cx="158" cy="70" r="7"/><circle cx="160" cy="44" r="7"/><circle cx="122" cy="96" r="5"/></g><path d="${ARM}" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg>`;
+});
+const APP = (document.querySelector('meta[name="sb:app-url"]')?.content || "").replace(/\/$/, "");
+document.querySelectorAll("[data-app]").forEach((a) => { a.href = APP + a.dataset.app; });
+
+/* Ecrã: lista animada (exemplo) */
+const rows = [{"tag":"OB-12","t":"Moradia Gondomar · 40 sacos de cimento","s":"camião às 10:30","e":"A caminho","k":"wait"},{"tag":"FORN","t":"Fornecedor · 12 paletes de tijolo 30×20","s":"chega quinta-feira","e":"Encomendado","k":"wait"},{"tag":"OB-09","t":"Reabilitação Bonfim · 35 m² de cerâmico","s":"entregue às 9:12","e":"Entregue","k":"done"},{"tag":"STOCK","t":"Cimento CEM II 32,5 · 25 kg","s":"abaixo do mínimo: 18 sacos","e":"Repor","k":"late"},{"tag":"OB-14","t":"Loja Matosinhos · 60 placas de gesso","s":"reservado para segunda","e":"Reservado","k":"wait"}];
+const lbl = (r) => `<li><span class="slot">${esc(r.tag)}</span><p>${esc(r.t)}<small>${esc(r.s)}</small></p><span class="st ${r.k}">${esc(r.e)}</span></li>`;
+const left = $("#left");
+const drawL = () => { left.innerHTML = rows.slice(0, 4).map(lbl).join(""); };
+drawL();
+if (!reduce) setInterval(() => { if (document.hidden) return; rows.unshift(rows.pop()); drawL(); }, 3200);
+
+/* Números a contar */
+const tween = (el, to, fmt, ms = 700) => {
+  if (reduce) { el.textContent = fmt(to); el._v = to; return; }
+  const from = el._v ?? 0, t0 = performance.now();
+  cancelAnimationFrame(el._raf);
+  const step = (t) => { const k = Math.min(1, (t - t0) / ms), e = 1 - (1 - k) ** 3; el.textContent = fmt(from + (to - from) * e); if (k < 1) el._raf = requestAnimationFrame(step); };
+  el._v = to; el._raf = requestAnimationFrame(step);
+};
+document.querySelectorAll(".k b").forEach((el) => {
+  const m = el.textContent.match(/^([^d]*)([d ]+(?:,d+)?)(.*)$/);
+  if (!m) return;
+  const dec = (m[2].split(",")[1] || "").length, val = Number(m[2].replace(/ /g, "").replace(",", "."));
+  tween(el, val, (v) => m[1] + num(v, dec) + m[3], 1400);
+});
+const setBig = (v, fmt) => tween($("#cBig"), v, fmt, 500);
+
+/* Barras a crescer quando aparecem */
+const bars = [...document.querySelectorAll(".hb i")];
+if (!reduce && "IntersectionObserver" in window) {
+  bars.forEach((b) => { b.style.width = "0"; });
+  const barObs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { [...e.target.querySelectorAll("i")].forEach((b, i) => setTimeout(() => { b.style.width = b.dataset.w; }, i * 120)); barObs.unobserve(e.target); } }), { threshold: .3 });
+  document.querySelectorAll(".hb").forEach((h) => barObs.observe(h));
+}
+
+/* Percurso: passo ativo */
+const route = $("#route"), steps = [...route.children];
+let cur = 0, auto = true;
+const setStep = (i) => { cur = i; steps.forEach((li, j) => li.classList.toggle("on", j <= i)); route.style.setProperty("--p", String(i / (steps.length - 1))); };
+steps.forEach((li, i) => { const go = () => { auto = false; setStep(i); }; li.addEventListener("click", go); li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
+setStep(reduce ? steps.length - 1 : 0);
+if (!reduce) setInterval(() => { if (auto && !document.hidden) setStep((cur + 1) % steps.length); }, 2200);
+
+/* Faixa em movimento */
+const mq = document.querySelector(".marq ul");
+if (mq && !reduce) { mq.insertAdjacentHTML("beforeend", mq.innerHTML); mq.parentElement.classList.add("run"); }
+
+/* Cálculo */
+(({ $, eur, num, esc, setBig }) => {
+        const mats = [
+          { n: "Pavimento cerâmico 60×60", u: "m²", c: 11.4 },
+          { n: "Cimento CEM II 32,5 · 25 kg", u: "sacos", c: 4.9 },
+          { n: "Tijolo 30×20×11", u: "un", c: 0.42 },
+          { n: "Placa de gesso cartonado 13 mm", u: "m²", c: 3.6 },
+          { n: "Tinta plástica branca 15 L", u: "latas", c: 38 },
+        ];
+        const sel = $("#cMat");
+        sel.innerHTML = mats.map((m, i) => `<option value="${i}">${esc(m.n)} · ${esc(m.u)}</option>`).join("");
+        const go = () => {
+          const m = mats[sel.value], q = Math.max(0, Number($("#cQtd").value) || 0), w = Number($("#cDes").value) / 100, g = Number($("#cMar").value) / 100;
+          const qq = Math.ceil(q * (1 + w)), cost = qq * m.c, price = cost * (1 + g);
+          setBig(price, (v) => eur(v));
+          $("#cRows").innerHTML = [["Quantidade com desperdício", num(qq) + " " + m.u], ["Custo médio", eur(m.c, 2) + " por " + m.u.replace(/s$/, "")], ["Custo do material", eur(cost, 2)], ["Lucro", "+" + eur(price - cost, 2)], ["Preço por " + m.u.replace(/s$/, ""), eur(price / Math.max(1, q), 2)]]
+            .map(([a, b]) => `<div class="row"><span>${a}</span><b>${b}</b></div>`).join("");
+        };
+        ["#cMat", "#cQtd", "#cDes", "#cMar"].forEach((s) => $(s).addEventListener("input", go));
+        go();
+      })({ $, eur, num, esc, setBig });
+
+/* Formulário */
+const MAIL = document.querySelector('meta[name="sb:contact-email"]')?.content || "";
+$("#form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target, err = $("#fErr"), ok = $("#fOk");
+  const nome = f.nome.value.trim(), email = f.email.value.trim();
+  err.hidden = true; ok.hidden = true;
+  if (!nome || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = "Indica o teu nome e um email válido."; err.hidden = false; return; }
+  const extra = [...f.querySelectorAll("select")].map((s) => s.name + ": " + s.value).join("\n");
+  const body = `Nome: ${nome}\nEmpresa: ${f.empresa.value}\nEmail: ${email}\nTelefone: ${f.telefone.value}\n${extra}\n\n${f.mensagem.value}`;
+  if (MAIL) {
+    location.href = `mailto:${MAIL}?subject=${encodeURIComponent("Parceiro construção e materiais · " + (f.empresa.value || nome))}&body=${encodeURIComponent(body)}`;
+    ok.textContent = `Obrigado, ${nome}. Abrimos o teu email com o pedido pronto a enviar para ${MAIL}.`;
+  } else {
+    ok.textContent = `Obrigado, ${nome}. Esta é uma pré-visualização: o envio do pedido fica ligado quando o site for publicado.`;
+  }
+  ok.hidden = false;
+});
+}
+</script>
+</body>
+</html>
