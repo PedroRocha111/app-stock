@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CatalogCard } from "@/components/catalog/catalog-card";
 import { signedUrls, stats } from "@/lib/catalog";
 import { requireUser } from "@/lib/supabase/server";
@@ -24,9 +25,14 @@ export default async function CatalogPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold">Catálogo</h1>
-        <p className="text-sm text-zinc-500">Marca → modelo → variante. Toca para ir mais ao pormenor.</p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Catálogo</h1>
+          <p className="text-sm text-zinc-500">Marca → modelo → variante. Toca para ir mais ao pormenor.</p>
+        </div>
+        <Link href="/catalogo/categorias" className="chip shrink-0">
+          Categorias
+        </Link>
       </div>
       {cards.length === 0 ? (
         <div className="card py-10 text-center text-zinc-500">As marcas aparecem aqui quando adicionares artigos ao stock.</div>

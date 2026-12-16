@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Filters } from "@/components/filters";
 import { ItemCard } from "@/components/item-card";
 import { getCatalog } from "@/lib/data";
+import { signedUrls } from "@/lib/catalog";
 import { money } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
 import type { ItemOverview } from "@/lib/types";
@@ -52,6 +53,7 @@ export default async function StockPage({ searchParams }: { searchParams: Search
     monthProfit: sum(sold.filter((i) => i.sale_date?.startsWith(month)).map((i) => Number(i.net_profit ?? 0))),
   };
   const platformMap = new Map(catalog.platforms.map((p) => [p.id, p]));
+  const photos = await signedUrls(supabase, items.map((i) => i.image_path ?? null));
 
   return (
     <div className="space-y-4">
@@ -92,7 +94,7 @@ export default async function StockPage({ searchParams }: { searchParams: Search
         <ul className="space-y-2">
           {items.map((item) => (
             <li key={item.id}>
-              <ItemCard item={item} platforms={platformMap} />
+              <ItemCard item={item} platforms={platformMap} photoUrl={item.image_path ? photos.get(item.image_path) : undefined} />
             </li>
           ))}
         </ul>

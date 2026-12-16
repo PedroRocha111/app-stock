@@ -83,3 +83,73 @@ export async function mergeEntity(_prev: CatalogState, formData: FormData): Prom
   revalidatePath("/", "layout");
   redirect(`/catalogo/${level}/${target}`);
 }
+
+const ITEM_COLUMN: Record<Level, string> = { marca: "brand_id", modelo: "model_id", variante: "variant_id" };
+
+/** Apaga uma marca, modelo ou variante criada por engano. Só se não tiver artigos. */
+export async function deleteEntity(_prev: CatalogState, formData: FormData): Promise<CatalogState> {
+  const { supabase } = await requireUser();
+  const { level, id, table } = parse(formData);
+
+  const { count, error: countError } = await supabase
+    .from("item_overview")
+    .select("id", { count: "exact", head: true })
+    .eq(ITEM_COLUMN[level], id);
+  if (countError) return { error: "Não foi possível verificar os artigos. Tenta outra vez." };
+  if (count) {
+    return {
+      error: `Tem ${count} ${count === 1 ? "artigo" : "artigos"}. Usa "Juntar" para os passar para outr${level === "modelo" ? "o" : "a"}, ou apaga os artigos primeiro.`,
+    };
+  }
+
+  // Para onde voltar e que fotos apagar (incluindo as dos modelos/variantes por baixo).
+  let back = "/catalogo";
+  const photos: string[] = [];
+  if (level === "marca") {
+    const { data: b } = await supabase.from("brands").select("image_path").eq("id", id).maybeSingle();
+    const { data: ms } = await supabase.from("models").select("id, image_path").eq("brand_id", id);
+    const modelIds = (ms ?? []).map((m) => m.id);
+    const { data: vs } = modelIds.length ? await supabase.from("variants").select("image_path").in("model_id", modelIds) : { data: [] };
+    photos.push(...[b?.image_path, ...(ms ?? []).map((m) => m.image_path), ...(vs ?? []).map((v) => v.image_path)].filter(Boolean));
+  } else if (level === "modelo") {
+    const { data: m } = await supabase.from("models").select("brand_id, image_path").eq("id", id).maybeSingle();
+    const { data: vs } = await supabase.from("variants").select("image_path").eq("model_id", id);
+    if (m) back = `/catalogo/marca/${m.brand_id}`;
+    photos.push(...[m?.image_path, ...(vs ?? []).map((v) => v.image_path)].filter(Boolean));
+  } else {
+    const { data: v } = await supabase.from("variants").select("model_id, image_path").eq("id", id).maybeSingle();
+    if (v) back = `/catalogo/modelo/${v.model_id}`;
+    if (v?.image_path) photos.push(v.image_path);
+  }
+
+  const { error } = await supabase.from(table).delete().eq("id", id);
+  if (error) {
+    console.error("deleteEntity", error);
+    return { error: "Não foi possível apagar. Tenta outra vez." };
+  }
+  if (photos.length) await supabase.storage.from("fotos").remove(photos);
+  revalidatePath("/", "layout");
+  redirect(back);
+}
+
+export async function renameCategory(_prev: CatalogState, formData: FormData): Promise<CatalogState> {
+  const { supabase } = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  const name = String(formData.get("name") ?? "").trim().replace(/\s+/g, " ");
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { error: "Pedido inválido." };
+  if (!name) return { error: "O nome não pode ficar vazio." };
+  if (name.length > 80) return { error: "O nome pode ter no máximo 80 caracteres." };
+  const { error } = await supabase.from("categories").update({ name }).eq("id", id);
+  if (error) return { error: error.code === "23505" ? "Já existe uma categoria com esse nome." : "Não foi possível guardar." };
+  revalidatePath("/", "layout");
+  return { ok: "Guardado." };
+}
+
+/** Apaga a categoria. Os modelos que a usavam ficam sem categoria (nenhum artigo é apagado). */
+export async function deleteCategory(formData: FormData) {
+  const { supabase } = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  if (/^[0-9a-f-]{36}$/.test(id)) await supabase.from("categories").delete().eq("id", id);
+  revalidatePath("/", "layout");
+  redirect("/catalogo/categorias");
+}
