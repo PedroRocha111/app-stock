@@ -129,6 +129,8 @@ export async function deleteEntity(_prev: CatalogState, formData: FormData): Pro
   }
   if (photos.length) await supabase.storage.from("fotos").remove(photos);
   revalidatePath("/", "layout");
+  // Na página "Gerir" fica-se na mesma página.
+  if (formData.get("stay") === "1") return { ok: "Apagado." };
   redirect(back);
 }
 
@@ -151,5 +153,5 @@ export async function deleteCategory(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (/^[0-9a-f-]{36}$/.test(id)) await supabase.from("categories").delete().eq("id", id);
   revalidatePath("/", "layout");
-  redirect("/catalogo/categorias");
+  redirect("/catalogo/gerir?tipo=categorias");
 }

@@ -31,8 +31,11 @@ export default async function CatalogPage() {
           <h1 className="text-2xl font-bold">Catálogo</h1>
           <p className="text-sm text-zinc-500">Marca → modelo → variante. Toca para ir mais ao pormenor.</p>
         </div>
-        <Link href="/catalogo/categorias" className="chip shrink-0">
-          Categorias
+        <Link href="/catalogo/gerir" className="chip shrink-0 ring-1 ring-black/10 dark:ring-white/15">
+          <svg viewBox="0 0 24 24" className="mr-1 inline h-4 w-4 align-[-3px]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+            <path d="M4 7h16M4 12h16M4 17h10" />
+          </svg>
+          Gerir
         </Link>
       </div>
       {cards.length === 0 ? (

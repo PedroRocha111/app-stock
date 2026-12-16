@@ -6,7 +6,7 @@
  */
 const ARM = "M10,178 L160,178 C184,178 194,162 190,138 L178,66 C182,42 170,22 146,20 C124,18 110,30 112,46 C113,56 120,62 130,64 L142,108 C138,80 120,62 96,64 C68,66 50,90 42,114 C34,120 20,124 10,126 Z";
 
-const SHOW = `(function(){try{var d=document.documentElement;var s=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(!s||sessionStorage.getItem('sb-splash'))return;sessionStorage.setItem('sb-splash','1');d.classList.add('sb-splash');setTimeout(function(){d.classList.remove('sb-splash')},2300)}catch(e){}})();`;
+const SHOW = `(function(){try{var d=document.documentElement;var s=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(!s||sessionStorage.getItem('sb-splash'))return;sessionStorage.setItem('sb-splash','1');d.classList.add('sb-splash');setTimeout(function(){d.classList.remove('sb-splash')},2000)}catch(e){}})();`;
 
 export function Splash() {
   return (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GoalCard } from "@/components/goal-card";
 import { ListControls } from "@/components/list-controls";
 import { MonthPicker } from "@/components/month-picker";
 import { signedUrls } from "@/lib/catalog";
@@ -29,13 +30,17 @@ export default async function SalesPage({ searchParams }: PageProps<"/vendas">) 
   const thisMonth = now.toISOString().slice(0, 7);
   const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(one(sp.mes)) ? one(sp.mes) : one(sp.mes) === "tudo" ? "tudo" : thisMonth;
 
-  const { supabase } = await requireUser();
-  const res = await supabase
-    .from("item_overview")
-    .select("*")
-    .eq("status", "vendido")
-    .order("sale_date", { ascending: false })
-    .order("created_at", { ascending: false });
+  const { supabase, userId } = await requireUser();
+  const [res, goalRes] = await Promise.all([
+    supabase
+      .from("item_overview")
+      .select("*")
+      .eq("status", "vendido")
+      .order("sale_date", { ascending: false })
+      .order("created_at", { ascending: false }),
+    supabase.from("profiles").select("goal_profit, goal_sales").eq("id", userId).maybeSingle(),
+  ]);
+  const goal = goalRes.data;
   if (res.error) throw new Error(res.error.message);
   const sold = ((res.data ?? []) as ItemOverview[]).filter((i) => i.sale_date);
 
@@ -66,23 +71,33 @@ export default async function SalesPage({ searchParams }: PageProps<"/vendas">) 
         />
       </div>
 
-      <section className="card grid grid-cols-3 gap-2">
+      <section className="card grid grid-cols-3 gap-2 [&>div]:min-w-0">
         <div>
           <p className="text-xs text-zinc-500">Vendas</p>
-          <p className="text-xl font-bold tabular-nums">{inPeriod.length}</p>
+          <p className="text-lg font-bold tabular-nums break-words sm:text-xl">{inPeriod.length}</p>
         </div>
         <div>
           <p className="text-xs text-zinc-500">Recebido</p>
-          <p className="text-xl font-bold tabular-nums">{money(received)}</p>
+          <p className="text-lg font-bold tabular-nums break-words sm:text-xl">{money(received)}</p>
         </div>
         <div>
           <p className="text-xs text-zinc-500">Lucro</p>
-          <p className={`text-xl font-bold tabular-nums ${profit >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600"}`}>
+          <p className={`text-lg font-bold tabular-nums break-words sm:text-xl ${profit >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600"}`}>
             {profit > 0 ? "+" : ""}
             {money(profit)}
           </p>
         </div>
       </section>
+
+      {mes !== "tudo" && (
+        <GoalCard
+          title={mes === thisMonth ? "Meta deste mês" : `Meta · ${monthLabel(mes)}`}
+          profit={profit}
+          sales={inPeriod.length}
+          goalProfit={goal?.goal_profit === null || goal?.goal_profit === undefined ? null : Number(goal.goal_profit)}
+          goalSales={goal?.goal_sales ?? null}
+        />
+      )}
 
       <ListControls q={q} />
 

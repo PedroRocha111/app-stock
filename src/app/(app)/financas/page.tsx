@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ClearMonth, DailyChart, FinanceFilters, FinanceTabs, MonthlyChart } from "@/components/finance-view";
+import { GoalCard } from "@/components/goal-card";
 import { getCatalog } from "@/lib/data";
 import { money } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
@@ -37,14 +38,15 @@ export default async function FinancePage({ searchParams }: PageProps<"/financas
   const vista = one(sp.vista) === "gastos" ? "gastos" : "";
   const params = { vista, ano, mes, cat, plat };
 
-  const { supabase } = await requireUser();
-  const [catalog, res] = await Promise.all([
+  const { supabase, userId } = await requireUser();
+  const [catalog, res, goalRes] = await Promise.all([
     getCatalog(supabase),
     supabase
       .from("item_overview")
       .select(
         "id, status, purchase_price, purchase_date, sale_date, sale_price, fees, shipping_cost, net_profit, model_id, brand_name, model_name, category_id, all_platform_ids, purchase_platform_id",
       ),
+    supabase.from("profiles").select("goal_profit, goal_sales").eq("id", userId).maybeSingle(),
   ]);
   if (res.error) throw new Error(res.error.message);
 
@@ -115,6 +117,10 @@ export default async function FinancePage({ searchParams }: PageProps<"/financas
     byModel.set(r.model_id, m);
   }
   const top = [...byModel.values()].sort((a, b) => b.units - a.units || b.profit - a.profit).slice(0, 5);
+  // Meta: do mês escolhido ou, a ver o ano atual, do mês corrente. Conta todas as vendas (sem filtros).
+  const thisMonthKey = now.toISOString().slice(0, 7);
+  const goalMonth = mes ? `${ano}-${mes}` : ano === thisYear ? thisMonthKey : "";
+  const goalSold = ((res.data ?? []) as Row[]).filter((r) => r.status === "vendido" && r.sale_date?.startsWith(goalMonth || "x"));
   const periodLabel = mes ? `${MONTHS_LONG[Number(mes) - 1]} de ${ano}` : ano;
 
   const header = (
@@ -238,6 +244,16 @@ export default async function FinancePage({ searchParams }: PageProps<"/financas
           </div>
           <DailyChart bars={dayBars} label={`Lucro líquido por dia em ${periodLabel}`} />
         </section>
+      )}
+
+      {goalMonth && (
+        <GoalCard
+          title={goalMonth === thisMonthKey ? "Meta deste mês" : `Meta · ${MONTHS_LONG[Number(goalMonth.slice(5, 7)) - 1]} de ${goalMonth.slice(0, 4)}`}
+          profit={sum(goalSold.map((r) => Number(r.net_profit)))}
+          sales={goalSold.length}
+          goalProfit={goalRes.data?.goal_profit === null || goalRes.data?.goal_profit === undefined ? null : Number(goalRes.data.goal_profit)}
+          goalSales={goalRes.data?.goal_sales ?? null}
+        />
       )}
 
       <section>

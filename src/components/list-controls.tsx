@@ -52,7 +52,7 @@ export function ListControls({
         <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} className="input pl-9" />
       </label>
       {chips && chipParam && (
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        <div className="-mx-4 -my-1 flex gap-2 overflow-x-auto px-4 py-1.5 [scrollbar-width:none]">
           {chips.map((c) => {
             const on = (active ?? "") === c.value;
             return (
