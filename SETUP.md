@@ -109,6 +109,7 @@ Corre o SQL **antes** de aceitares o PR que o traz, para a app nova não arranca
 | `0003_catalogo_fotos.sql` | Fotos no catálogo (armazenamento privado) e juntar duplicados |
 | `0004_seguranca.sql` | Limites de segurança: preços, tamanho dos textos e só fotos JPG no armazenamento |
 | `0005_perfil.sql` | Perfil (nome, tipo de conta), aceitação dos termos e apagar conta |
+| `0006_perfil_v2.sql` | Apelido e foto de perfil, e recupera o nome e o tipo de conta dados no registo |
 
 ---
 

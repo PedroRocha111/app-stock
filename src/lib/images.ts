@@ -30,7 +30,7 @@ export function sniffImageType(buf: Buffer): "jpeg" | "png" | "webp" | null {
   return null;
 }
 
-export async function sanitizeImage(file: File): Promise<Buffer> {
+export async function sanitizeImage(file: File, opts: { square?: number } = {}): Promise<Buffer> {
   const input = Buffer.from(await file.arrayBuffer());
   const type = sniffImageType(input);
   if (!type) throw new ImageError("Este ficheiro não é uma foto. Só aceitamos JPG, PNG ou WebP.");
@@ -51,7 +51,11 @@ export async function sanitizeImage(file: File): Promise<Buffer> {
   try {
     return await image
       .rotate() // aplica a orientação do telemóvel antes de apagar os metadados
-      .resize({ width: OUTPUT_SIDE, height: OUTPUT_SIDE, fit: "inside", withoutEnlargement: true })
+      .resize(
+        opts.square
+          ? { width: opts.square, height: opts.square, fit: "cover", position: "attention" }
+          : { width: OUTPUT_SIDE, height: OUTPUT_SIDE, fit: "inside", withoutEnlargement: true },
+      )
       .flatten({ background: "#ffffff" })
       .jpeg({ quality: 82, mozjpeg: true }) // sem .keepMetadata(): GPS e EXIF ficam de fora
       .toBuffer();

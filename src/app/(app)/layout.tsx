@@ -3,15 +3,19 @@ import { Suspense } from "react";
 import { LogoMark, Wordmark } from "@/components/logo";
 import { NavLinks } from "@/components/nav-links";
 import { InstallListener } from "@/components/install-listener";
+import { BackButton } from "@/components/back-button";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col">
       <header className="sticky top-0 z-10 flex items-center justify-between bg-background/90 px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 backdrop-blur">
-        <Link href="/" className="flex items-center gap-2 text-lg" aria-label="Stock Builder: início">
-          <LogoMark className="h-9 w-9" title="" />
-          <Wordmark />
-        </Link>
+        <div className="flex items-center gap-1">
+          <BackButton />
+          <Link href="/" className="flex items-center gap-2 text-lg" aria-label="Stock Builder: início">
+            <LogoMark className="h-9 w-9" title="" />
+            <Wordmark />
+          </Link>
+        </div>
         <Link
           href="/perfil"
           className="flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-black/10 dark:ring-white/15"
