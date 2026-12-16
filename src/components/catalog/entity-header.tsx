@@ -8,7 +8,7 @@ import { Photo } from "./photo";
 const NOUN: Record<Level, string> = { marca: "marca", modelo: "modelo", variante: "variante" };
 
 /** Reduz a foto no telemóvel antes de enviar (máx. 1200 px, JPEG). */
-async function shrink(file: File): Promise<File> {
+export async function shrink(file: File): Promise<File> {
   try {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));

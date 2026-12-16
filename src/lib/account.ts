@@ -18,9 +18,17 @@ export const TERMS_VERSION = "2026-12";
 export type Profile = {
   id: string;
   full_name: string | null;
+  last_name: string | null;
+  avatar_path: string | null;
   account_type: AccountType;
   business_name: string | null;
   phone: string | null;
   terms_version: string | null;
   terms_accepted_at: string | null;
 };
+
+export const PHONE_RE = /^\+?[0-9 ]{6,20}$/;
+
+export function displayName(p: Pick<Profile, "full_name" | "last_name">) {
+  return [p.full_name, p.last_name].filter(Boolean).join(" ");
+}
