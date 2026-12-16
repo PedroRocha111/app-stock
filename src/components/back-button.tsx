@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 
-const TABS = new Set(["/", "/financas", "/catalogo"]);
+const TABS = new Set(["/", "/vendas", "/financas", "/catalogo"]);
 
 /** Para onde ir quando não há página anterior (ex: app aberta diretamente num link). */
 function parentOf(path: string) {
