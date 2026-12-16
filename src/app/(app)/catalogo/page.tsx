@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CatalogGrid } from "@/components/catalog/catalog-grid";
 import { CatalogCard } from "@/components/catalog/catalog-card";
 import { signedUrls, stats } from "@/lib/catalog";
 import { requireUser } from "@/lib/supabase/server";
@@ -37,7 +38,7 @@ export default async function CatalogPage() {
       {cards.length === 0 ? (
         <div className="card py-10 text-center text-zinc-500">As marcas aparecem aqui quando adicionares artigos ao stock.</div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <CatalogGrid>
           {cards.map(({ b, s }) => (
             <CatalogCard
               key={b.id}
@@ -48,7 +49,7 @@ export default async function CatalogPage() {
               sub={`${modelCount(b.id)} ${modelCount(b.id) === 1 ? "modelo" : "modelos"}`}
             />
           ))}
-        </div>
+        </CatalogGrid>
       )}
     </div>
   );
