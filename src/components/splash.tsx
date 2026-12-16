@@ -1,12 +1,12 @@
 /**
  * Ecrã de abertura da app instalada. Continua o ecrã do sistema (fundo preto + logótipo)
  * com uma pequena animação: o logótipo desenha-se, aparece "Stock Builder" e tudo desvanece.
- * Só aparece na app instalada e uma vez por sessão; no navegador não aparece.
+ * Só aparece na app instalada, sempre que a app abre do zero (no máximo uma vez a cada 5 minutos); no navegador não aparece.
  * Feito em HTML + CSS (sem esperar pelo React), para não haver um "salto" ao abrir.
  */
 const ARM = "M10,178 L160,178 C184,178 194,162 190,138 L178,66 C182,42 170,22 146,20 C124,18 110,30 112,46 C113,56 120,62 130,64 L142,108 C138,80 120,62 96,64 C68,66 50,90 42,114 C34,120 20,124 10,126 Z";
 
-const SHOW = `(function(){try{var d=document.documentElement;var s=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(!s||sessionStorage.getItem('sb-splash'))return;sessionStorage.setItem('sb-splash','1');d.classList.add('sb-splash');setTimeout(function(){d.classList.remove('sb-splash')},2000)}catch(e){}})();`;
+const SHOW = `(function(){try{var d=document.documentElement;var s=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;var n=Date.now(),l=+localStorage.getItem('sb-splash')||0;if(!s||n-l<300000)return;localStorage.setItem('sb-splash',String(n));d.classList.add('sb-splash');setTimeout(function(){d.classList.remove('sb-splash')},2000)}catch(e){}})();`;
 
 export function Splash() {
   return (
