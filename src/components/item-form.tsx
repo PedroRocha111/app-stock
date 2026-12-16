@@ -20,18 +20,22 @@ export function ItemForm({ catalog, item, photoUrl }: { catalog: Catalog; item?:
   const [preview, setPreview] = useState<string | null>(null);
   const [removePhoto, setRemovePhoto] = useState(false);
   const [preparing, setPreparing] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
+  const photoFile = useRef<File | null>(null);
   const shownPhoto = preview ?? (removePhoto ? null : photoUrl ?? null);
 
   function onPickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
+    photoFile.current = file;
     setPreview(URL.createObjectURL(file));
     setRemovePhoto(false);
   }
 
   function clearPhoto() {
-    if (fileRef.current) fileRef.current.value = "";
+    photoFile.current = null;
     setPreview(null);
     setRemovePhoto(true);
   }
@@ -40,8 +44,8 @@ export function ItemForm({ catalog, item, photoUrl }: { catalog: Catalog; item?:
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const file = fd.get("photo");
-    if (file instanceof File && file.size > 0) {
+    const file = photoFile.current;
+    if (file && file.size > 0) {
       setPreparing(true);
       fd.set("photo", await shrink(file));
       setPreparing(false);
@@ -76,32 +80,46 @@ export function ItemForm({ catalog, item, photoUrl }: { catalog: Catalog; item?:
 
       <section className="card space-y-3">
         <h2 className="font-semibold">Foto</h2>
-        <input ref={fileRef} type="file" name="photo" accept="image/*" className="hidden" onChange={onPickPhoto} />
+        {/* Câmara: abre logo a câmara do telemóvel. Galeria: escolhe uma foto que já tens. */}
+        <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPickPhoto} />
+        <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={onPickPhoto} />
         <input type="hidden" name="remove_photo" value={removePhoto ? "1" : ""} />
-        {shownPhoto ? (
-          <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element -- pré-visualização local ou link temporário */}
-            <img src={shownPhoto} alt="" className="h-24 w-24 rounded-lg object-cover ring-1 ring-black/10" />
-            <div className="flex flex-col items-start gap-2 text-sm">
-              <button type="button" onClick={() => fileRef.current?.click()} className="font-medium underline">
-                Trocar foto
-              </button>
-              <button type="button" onClick={clearPhoto} className="text-rose-600 underline">
-                Remover
-              </button>
-            </div>
-          </div>
-        ) : (
+        {shownPhoto && (
+          // eslint-disable-next-line @next/next/no-img-element -- pré-visualização local ou link temporário
+          <img src={shownPhoto} alt="" className="aspect-[4/3] w-full rounded-lg object-cover ring-1 ring-black/10" />
+        )}
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => fileRef.current?.click()}
-            className="flex h-24 w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-zinc-300 text-sm text-zinc-500 dark:border-zinc-700"
+            onClick={() => cameraRef.current?.click()}
+            className={`flex flex-col items-center justify-center gap-1 rounded-lg text-sm font-medium ${
+              shownPhoto ? "btn-secondary" : "h-24 border-2 border-dashed border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+            }`}
           >
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
               <circle cx="12" cy="13" r="3.5" />
             </svg>
-            Tirar ou escolher foto
+            {shownPhoto ? "Tirar outra" : "Tirar foto"}
+          </button>
+          <button
+            type="button"
+            onClick={() => galleryRef.current?.click()}
+            className={`flex flex-col items-center justify-center gap-1 rounded-lg text-sm font-medium ${
+              shownPhoto ? "btn-secondary" : "h-24 border-2 border-dashed border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+            }`}
+          >
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <circle cx="9" cy="10" r="1.8" />
+              <path d="M21 16l-5-5-8 9" />
+            </svg>
+            {shownPhoto ? "Outra da galeria" : "Escolher da galeria"}
+          </button>
+        </div>
+        {shownPhoto && (
+          <button type="button" onClick={clearPhoto} className="w-full text-sm text-rose-600 underline">
+            Remover foto
           </button>
         )}
       </section>
