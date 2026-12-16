@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useRef, useState } from "react";
-import { mergeEntity, removePhoto, renameEntity, uploadPhoto } from "@/app/(app)/catalogo/actions";
+import { deleteEntity, mergeEntity, removePhoto, renameEntity, uploadPhoto } from "@/app/(app)/catalogo/actions";
 import type { Level } from "@/lib/catalog";
 import { Photo } from "./photo";
 
@@ -43,6 +43,7 @@ export function EntityHeader({
   const [photoState, photoAction, uploading] = useActionState(uploadPhoto, undefined);
   const [renameState, renameAction, renaming] = useActionState(renameEntity, undefined);
   const [mergeState, mergeAction, merging] = useActionState(mergeEntity, undefined);
+  const [deleteState, deleteAction, deleting] = useActionState(deleteEntity, undefined);
   const [busy, setBusy] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -124,9 +125,24 @@ export function EntityHeader({
             <form action={removePhoto}>
               <input type="hidden" name="level" value={level} />
               <input type="hidden" name="id" value={id} />
-              <button className="btn-danger w-full">Remover foto</button>
+              <button className="btn-secondary w-full">Remover foto</button>
             </form>
           )}
+
+          <details className="border-t border-black/5 pt-3 dark:border-white/10">
+            <summary className="cursor-pointer text-sm font-medium text-rose-600">Apagar {NOUN[level]}</summary>
+            <form action={deleteAction} className="mt-2 space-y-2">
+              <input type="hidden" name="level" value={level} />
+              <input type="hidden" name="id" value={id} />
+              <p className="text-xs text-zinc-500">
+                Para corrigir {level === "modelo" ? "um" : "uma"} {NOUN[level]} criad{level === "modelo" ? "o" : "a"} por engano. Só dá se não tiver artigos.
+              </p>
+              {deleteState?.error && <p className="alert-error">{deleteState.error}</p>}
+              <button className="btn-danger w-full" disabled={deleting}>
+                {deleting ? "A apagar…" : `Apagar "${name}"`}
+              </button>
+            </form>
+          </details>
         </div>
       </details>
     </div>

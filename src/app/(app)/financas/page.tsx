@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ClearMonth, DailyChart, FinanceFilters, MonthlyChart } from "@/components/finance-view";
+import { ClearMonth, DailyChart, FinanceFilters, FinanceTabs, MonthlyChart } from "@/components/finance-view";
 import { getCatalog } from "@/lib/data";
 import { money } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
@@ -19,6 +19,7 @@ type Row = Pick<
   ItemOverview,
   | "id" | "status" | "purchase_price" | "purchase_date" | "sale_date" | "sale_price" | "fees"
   | "shipping_cost" | "net_profit" | "model_id" | "brand_name" | "model_name" | "category_id" | "all_platform_ids"
+  | "purchase_platform_id"
 >;
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -33,7 +34,8 @@ export default async function FinancePage({ searchParams }: PageProps<"/financas
   const mes = /^(0[1-9]|1[0-2])$/.test(one(sp.mes)) ? one(sp.mes) : "";
   const cat = one(sp.cat);
   const plat = one(sp.plat);
-  const params = { ano, mes, cat, plat };
+  const vista = one(sp.vista) === "gastos" ? "gastos" : "";
+  const params = { vista, ano, mes, cat, plat };
 
   const { supabase } = await requireUser();
   const [catalog, res] = await Promise.all([
@@ -41,7 +43,7 @@ export default async function FinancePage({ searchParams }: PageProps<"/financas
     supabase
       .from("item_overview")
       .select(
-        "id, status, purchase_price, purchase_date, sale_date, sale_price, fees, shipping_cost, net_profit, model_id, brand_name, model_name, category_id, all_platform_ids",
+        "id, status, purchase_price, purchase_date, sale_date, sale_price, fees, shipping_cost, net_profit, model_id, brand_name, model_name, category_id, all_platform_ids, purchase_platform_id",
       ),
   ]);
   if (res.error) throw new Error(res.error.message);
@@ -115,11 +117,110 @@ export default async function FinancePage({ searchParams }: PageProps<"/financas
   const top = [...byModel.values()].sort((a, b) => b.units - a.units || b.profit - a.profit).slice(0, 5);
   const periodLabel = mes ? `${MONTHS_LONG[Number(mes) - 1]} de ${ano}` : ano;
 
+  const header = (
+    <>
+      <h1 className="text-2xl font-bold">Finanças</h1>
+      <FinanceTabs params={params} />
+      <FinanceFilters params={params} years={years} categories={catalog.categories} platforms={catalog.platforms} />
+    </>
+  );
+
+  if (vista === "gastos") {
+    // Gastos: compras pela data de compra + taxas e portes pela data de venda.
+    const extras = (r: Row) => Number(r.fees ?? 0) + Number(r.shipping_cost ?? 0);
+    const spendIn = (prefix: string) => {
+      const bought = all.filter((r) => r.purchase_date.startsWith(prefix));
+      const soldIn = sold.filter((r) => r.sale_date!.startsWith(prefix));
+      const purchases = sum(bought.map((r) => Number(r.purchase_price)));
+      const fees = sum(soldIn.map(extras));
+      return { bought, purchases, fees, total: purchases + fees };
+    };
+    const spendMonths = MONTHS.map((label, i) => {
+      const key = String(i + 1).padStart(2, "0");
+      const s = spendIn(`${ano}-${key}`);
+      return {
+        key,
+        label,
+        value: s.total,
+        detail: `${MONTHS_LONG[i]} ${ano} · ${s.bought.length} compras ·`,
+      };
+    });
+    const spendDays = mes
+      ? Array.from({ length: new Date(Number(ano), Number(mes), 0).getDate() }, (_, i) => {
+          const d = String(i + 1).padStart(2, "0");
+          const s = spendIn(`${ano}-${mes}-${d}`);
+          return {
+            key: d,
+            label: String(i + 1),
+            value: s.total,
+            detail: `${i + 1} ${MONTHS_LONG[Number(mes) - 1]} · ${s.bought.length} compras ·`,
+          };
+        })
+      : [];
+    const p = spendIn(period);
+    const avg = p.bought.length ? p.purchases / p.bought.length : null;
+    const inStock = all.filter((r) => r.status === "em_stock");
+
+    const groupBy = (key: (r: Row) => string | null, names: Map<string, string>) => {
+      const m = new Map<string, { name: string; units: number; total: number }>();
+      for (const r of p.bought) {
+        const k = key(r) ?? "";
+        const g = m.get(k) ?? { name: k ? (names.get(k) ?? "—") : "Sem informação", units: 0, total: 0 };
+        g.units++;
+        g.total += Number(r.purchase_price);
+        m.set(k, g);
+      }
+      return [...m.values()].sort((a, b) => b.total - a.total).slice(0, 5);
+    };
+    const byCat = groupBy((r) => r.category_id, new Map(catalog.categories.map((c) => [c.id, c.name])));
+    const byPlat = groupBy((r) => r.purchase_platform_id, new Map(catalog.platforms.map((x) => [x.id, x.name])));
+
+    return (
+      <div className="space-y-4">
+        {header}
+
+        <section className="card">
+          <div className="mb-6 flex items-baseline justify-between">
+            <h2 className="font-semibold">Gastos por mês</h2>
+            <span className="text-xs text-zinc-500">toca num mês para ver os dias</span>
+          </div>
+          <MonthlyChart params={params} bars={spendMonths} tone="spend" label={`Gastos por mês em ${ano}`} />
+        </section>
+
+        {mes && (
+          <section className="card">
+            <div className="mb-6 flex items-baseline justify-between">
+              <h2 className="font-semibold">Gastos por dia · {periodLabel}</h2>
+              <ClearMonth params={params} />
+            </div>
+            <DailyChart bars={spendDays} tone="spend" label={`Gastos por dia em ${periodLabel}`} />
+          </section>
+        )}
+
+        <section>
+          <h2 className="mb-2 text-sm font-semibold text-zinc-500">Resumo de {periodLabel}</h2>
+          <div className="grid grid-cols-2 gap-2">
+            <Tile label="Total gasto" value={money(p.total)} sub="compras + taxas e portes" />
+            <Tile label="Em compras" value={money(p.purchases)} sub={`${p.bought.length} artigos comprados`} />
+            <Tile label="Taxas e portes" value={money(p.fees)} sub="das vendas do período" />
+            <Tile label="Custo médio" value={avg === null ? "—" : money(avg)} sub="por artigo comprado" />
+            <Tile
+              label="Stock atual"
+              value={money(sum(inStock.map((r) => Number(r.purchase_price))))}
+              sub={`${inStock.length} artigos por vender`}
+            />
+          </div>
+        </section>
+
+        <SpendTable title={`Onde gastaste mais · ${periodLabel}`} col="Categoria" rows={byCat} />
+        <SpendTable title={`Onde compraste · ${periodLabel}`} col="Plataforma" rows={byPlat} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Finanças</h1>
-
-      <FinanceFilters params={params} years={years} categories={catalog.categories} platforms={catalog.platforms} />
+      {header}
 
       <section className="card">
         <div className="mb-6 flex items-baseline justify-between">
@@ -216,5 +317,35 @@ function Tile({ label, value, sub, tone }: { label: string; value: string; sub?:
       <p className={`mt-1 text-xl font-bold tabular-nums ${color}`}>{value}</p>
       {sub && <p className="text-xs text-zinc-500">{sub}</p>}
     </div>
+  );
+}
+
+function SpendTable({ title, col, rows }: { title: string; col: string; rows: { name: string; units: number; total: number }[] }) {
+  return (
+    <section className="card">
+      <h2 className="mb-3 font-semibold">{title}</h2>
+      {rows.length === 0 ? (
+        <p className="text-sm text-zinc-500">Sem compras neste período.</p>
+      ) : (
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs text-zinc-500">
+            <tr>
+              <th className="pb-2 font-medium">{col}</th>
+              <th className="pb-2 text-right font-medium">Artigos</th>
+              <th className="pb-2 text-right font-medium">Gasto</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.name} className="border-t border-black/5 dark:border-white/10">
+                <td className="py-2">{r.name}</td>
+                <td className="py-2 text-right tabular-nums">{r.units}</td>
+                <td className="py-2 text-right font-medium tabular-nums">{money(r.total)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
   );
 }
