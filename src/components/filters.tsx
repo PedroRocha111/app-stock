@@ -67,7 +67,7 @@ export function Filters({ status, category, platform, q, categories, platforms }
       </div>
       <input
         type="search"
-        placeholder="Pesquisar marca, modelo…"
+        placeholder="Pesquisar (ex: casaco, Dickies, azul…)"
         value={text}
         onChange={(e) => setText(e.target.value)}
         className="input"

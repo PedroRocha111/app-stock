@@ -24,10 +24,6 @@ export default async function StockPage({ searchParams }: { searchParams: Search
   if (status !== "todos") query = query.eq("status", status);
   if (category) query = query.eq("category_id", category);
   if (platform) query = query.contains("all_platform_ids", [platform]);
-  if (q) {
-    const safe = q.replace(/[,()*%\\]/g, " ").trim();
-    if (safe) query = query.or(`brand_name.ilike.*${safe}*,model_name.ilike.*${safe}*,variant_name.ilike.*${safe}*`);
-  }
   query =
     status === "vendido"
       ? query.order("sale_date", { ascending: false }).order("created_at", { ascending: false })
@@ -35,12 +31,26 @@ export default async function StockPage({ searchParams }: { searchParams: Search
 
   const [catalog, itemsRes, statsRes] = await Promise.all([
     getCatalog(supabase),
-    query.limit(500),
+    query.limit(q ? 2000 : 500),
     supabase.from("item_overview").select("status, purchase_price, net_profit, sale_date"),
   ]);
   if (itemsRes.error) throw new Error(itemsRes.error.message);
 
-  const items = (itemsRes.data ?? []) as ItemOverview[];
+  // Pesquisa: cada palavra tem de aparecer na marca, modelo, variante, categoria ou notas.
+  // Ignora maiúsculas e acentos ("telemovel" encontra "Telemóveis"), e "casacos" também encontra "Casaco".
+  const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  // Singular simples: "casacos" → "casaco", "telemoveis" → "telemovel", "calcoes" → "calcao".
+  const stem = (w: string) =>
+    w.length <= 3 ? w : w.endsWith("eis") ? w.slice(0, -2) + "l" : w.endsWith("oes") ? w.slice(0, -3) + "ao" : w.endsWith("s") ? w.slice(0, -1) : w;
+  const tokens = (t: string) => norm(t).split(/[^a-z0-9]+/).filter(Boolean).map(stem);
+  const words = tokens(q);
+  const items = ((itemsRes.data ?? []) as ItemOverview[])
+    .filter((i) => {
+      if (!words.length) return true;
+      const hay = tokens([i.brand_name, i.model_name, i.variant_name, i.category_name, i.notes].filter(Boolean).join(" ")).join(" ");
+      return words.every((w) => hay.includes(w));
+    })
+    .slice(0, 500);
   const all = (statsRes.data ?? []) as Pick<ItemOverview, "status" | "purchase_price" | "net_profit" | "sale_date">[];
   const inStock = all.filter((i) => i.status === "em_stock");
   const sold = all.filter((i) => i.status === "vendido");

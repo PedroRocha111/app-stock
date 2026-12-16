@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CatalogGrid } from "@/components/catalog/catalog-grid";
 import { CatalogCard, StatsTiles } from "@/components/catalog/catalog-card";
 import { EntityHeader } from "@/components/catalog/entity-header";
 import { PriceChart } from "@/components/catalog/price-chart";
@@ -52,7 +53,7 @@ export default async function ModelPage({ params }: PageProps<"/catalogo/modelo/
       {variants.length > 0 && (
         <>
           <h2 className="pt-2 font-semibold">Variantes</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <CatalogGrid>
             {variants.map((v) => (
               <CatalogCard
                 key={v.id}
@@ -62,7 +63,7 @@ export default async function ModelPage({ params }: PageProps<"/catalogo/modelo/
                 stats={stats(items.filter((i) => i.variant_id === v.id))}
               />
             ))}
-          </div>
+          </CatalogGrid>
         </>
       )}
       {noVariant.length > 0 && (

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CatalogGrid } from "@/components/catalog/catalog-grid";
 import { CatalogCard, StatsTiles } from "@/components/catalog/catalog-card";
 import { EntityHeader } from "@/components/catalog/entity-header";
 import { PriceChart } from "@/components/catalog/price-chart";
@@ -43,7 +44,7 @@ export default async function BrandPage({ params }: PageProps<"/catalogo/marca/[
         <PriceChart points={priceSeries(items)} />
       </section>
       <h2 className="pt-2 font-semibold">Modelos</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <CatalogGrid>
         {cards.map(({ m, s }) => (
           <CatalogCard
             key={m.id}
@@ -54,7 +55,7 @@ export default async function BrandPage({ params }: PageProps<"/catalogo/marca/[
             sub={`${(m.variants as unknown as { count: number }[])[0]?.count ?? 0} variantes`}
           />
         ))}
-      </div>
+      </CatalogGrid>
     </div>
   );
 }
