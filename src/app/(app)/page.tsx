@@ -1,130 +1,96 @@
 import Link from "next/link";
-import { Filters } from "@/components/filters";
+import { redirect } from "next/navigation";
 import { ItemCard } from "@/components/item-card";
+import { ListControls } from "@/components/list-controls";
 import { getCatalog } from "@/lib/data";
 import { signedUrls } from "@/lib/catalog";
 import { money } from "@/lib/format";
+import { matchItems } from "@/lib/search";
 import { requireUser } from "@/lib/supabase/server";
 import type { ItemOverview } from "@/lib/types";
 
-type Search = Promise<{ [key: string]: string | string[] | undefined }>;
-
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
-export default async function StockPage({ searchParams }: { searchParams: Search }) {
+/** Stock: só os artigos que ainda tens para vender. */
+export default async function StockPage({ searchParams }: PageProps<"/">) {
   const sp = await searchParams;
-  const status = ["em_stock", "vendido", "todos"].includes(one(sp.status)) ? one(sp.status) : "em_stock";
-  const category = one(sp.cat);
-  const platform = one(sp.plat);
+  // Endereços antigos (antes de Vendas ter página própria).
+  if (one(sp.status) === "vendido") redirect("/vendas");
+  const fase = ["por_anunciar", "a_venda"].includes(one(sp.fase)) ? one(sp.fase) : "";
   const q = one(sp.q).trim();
 
   const { supabase } = await requireUser();
-
-  let query = supabase.from("item_overview").select("*");
-  if (status !== "todos") query = query.eq("status", status);
-  if (category) query = query.eq("category_id", category);
-  if (platform) query = query.contains("all_platform_ids", [platform]);
-  query =
-    status === "vendido"
-      ? query.order("sale_date", { ascending: false }).order("created_at", { ascending: false })
-      : query.order("created_at", { ascending: false });
-
-  const [catalog, itemsRes, statsRes] = await Promise.all([
+  const [catalog, res, anyRes] = await Promise.all([
     getCatalog(supabase),
-    query.limit(q ? 2000 : 500),
-    supabase.from("item_overview").select("status, purchase_price, net_profit, sale_date"),
+    supabase.from("item_overview").select("*").eq("status", "em_stock").order("created_at", { ascending: false }),
+    supabase.from("items").select("id", { count: "exact", head: true }),
   ]);
-  if (itemsRes.error) throw new Error(itemsRes.error.message);
+  if (res.error) throw new Error(res.error.message);
 
-  // Pesquisa: cada palavra tem de aparecer na marca, modelo, variante, categoria ou notas.
-  // Ignora maiúsculas e acentos ("telemovel" encontra "Telemóveis"), e "casacos" também encontra "Casaco".
-  const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  // Singular simples: "casacos" → "casaco", "telemoveis" → "telemovel", "calcoes" → "calcao".
-  const stem = (w: string) =>
-    w.length <= 3 ? w : w.endsWith("eis") ? w.slice(0, -2) + "l" : w.endsWith("oes") ? w.slice(0, -3) + "ao" : w.endsWith("s") ? w.slice(0, -1) : w;
-  const tokens = (t: string) => norm(t).split(/[^a-z0-9]+/).filter(Boolean).map(stem);
-  const words = tokens(q);
-  const items = ((itemsRes.data ?? []) as ItemOverview[])
-    .filter((i) => {
-      if (!words.length) return true;
-      const hay = tokens([i.brand_name, i.model_name, i.variant_name, i.category_name, i.notes].filter(Boolean).join(" ")).join(" ");
-      return words.every((w) => hay.includes(w));
-    })
-    .slice(0, 500);
-  const all = (statsRes.data ?? []) as Pick<ItemOverview, "status" | "purchase_price" | "net_profit" | "sale_date">[];
-  const inStock = all.filter((i) => i.status === "em_stock");
-  const sold = all.filter((i) => i.status === "vendido");
-  const month = new Date().toISOString().slice(0, 7);
-  const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
-  const stats = {
-    stockCount: inStock.length,
-    invested: sum(inStock.map((i) => Number(i.purchase_price))),
-    profit: sum(sold.map((i) => Number(i.net_profit ?? 0))),
-    monthProfit: sum(sold.filter((i) => i.sale_date?.startsWith(month)).map((i) => Number(i.net_profit ?? 0))),
-  };
+  const inStock = (res.data ?? []) as ItemOverview[];
+  const listed = (i: ItemOverview) => i.listed_platform_ids.length > 0;
+  const toList = inStock.filter((i) => !listed(i)).length;
+  const invested = inStock.reduce((a, i) => a + Number(i.purchase_price), 0);
+
+  const shown = matchItems(
+    inStock.filter((i) => (fase === "por_anunciar" ? !listed(i) : fase === "a_venda" ? listed(i) : true)),
+    q,
+  );
   const platformMap = new Map(catalog.platforms.map((p) => [p.id, p]));
-  const photos = await signedUrls(supabase, items.map((i) => i.image_path ?? null));
+  const photos = await signedUrls(supabase, shown.map((i) => i.image_path ?? null));
 
   return (
     <div className="space-y-4">
-      <section className="grid grid-cols-3 gap-2">
-        <Stat label="Em stock" value={String(stats.stockCount)} sub={money(stats.invested)} />
-        <Stat label="Lucro este mês" value={money(stats.monthProfit)} positive={stats.monthProfit >= 0} />
-        <Stat label="Lucro total" value={money(stats.profit)} positive={stats.profit >= 0} />
+      <h1 className="text-2xl font-bold">Stock</h1>
+
+      <section className="card flex items-center justify-between">
+        <div>
+          <p className="text-xs text-zinc-500">Em stock</p>
+          <p className="text-2xl font-bold tabular-nums">
+            {inStock.length} {inStock.length === 1 ? "artigo" : "artigos"}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-xs text-zinc-500">Investido</p>
+          <p className="text-2xl font-bold tabular-nums">{money(invested)}</p>
+        </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-2">
-        <Link href="/simulador" className="btn-secondary text-sm">Simular compra</Link>
-        <a href="/exportar" className="btn-secondary text-sm" download>Exportar para Excel</a>
-      </div>
-
-      <Filters
-        status={status}
-        category={category}
-        platform={platform}
+      <ListControls
         q={q}
-        categories={catalog.categories}
-        platforms={catalog.platforms}
+        chipParam="fase"
+        active={fase}
+        chips={[
+          { value: "", label: "Todos" },
+          { value: "por_anunciar", label: `Por anunciar · ${toList}` },
+          { value: "a_venda", label: `À venda · ${inStock.length - toList}` },
+        ]}
       />
 
-      {items.length === 0 ? (
+      {shown.length === 0 ? (
         <div className="card py-10 text-center text-zinc-500">
-          {all.length === 0 ? (
+          {(anyRes.count ?? 0) === 0 ? (
             <>
               <p className="mb-4">Ainda não tens artigos. Começa por adicionar o primeiro!</p>
               <Link href="/items/new" className="btn-primary">
                 + Adicionar ao stock
               </Link>
             </>
+          ) : inStock.length === 0 ? (
+            <p>Vendeste tudo! Não tens nada em stock.</p>
           ) : (
-            <p>Nenhum artigo corresponde a estes filtros.</p>
+            <p>Nenhum artigo corresponde a esta pesquisa.</p>
           )}
         </div>
       ) : (
         <ul className="space-y-2">
-          {items.map((item) => (
+          {shown.map((item) => (
             <li key={item.id}>
               <ItemCard item={item} platforms={platformMap} photoUrl={item.image_path ? photos.get(item.image_path) : undefined} />
             </li>
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-function Stat({ label, value, sub, positive }: { label: string; value: string; sub?: string; positive?: boolean }) {
-  return (
-    <div className="card p-3">
-      <p className="text-xs text-zinc-500">{label}</p>
-      <p
-        className={`mt-1 text-lg leading-tight font-bold ${
-          positive === undefined ? "" : positive ? "text-emerald-600" : "text-red-600"
-        }`}
-      >
-        {value}
-      </p>
-      {sub && <p className="text-xs text-zinc-500">{sub} investidos</p>}
     </div>
   );
 }

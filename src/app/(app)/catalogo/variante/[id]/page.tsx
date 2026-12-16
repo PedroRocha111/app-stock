@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { StatsTiles } from "@/components/catalog/catalog-card";
 import { EntityHeader } from "@/components/catalog/entity-header";
 import { PriceChart } from "@/components/catalog/price-chart";
+import { SameItems } from "@/components/catalog/same-items";
 import { ItemCard } from "@/components/item-card";
 import { getCatalog } from "@/lib/data";
 import { priceSeries, signedUrls, stats } from "@/lib/catalog";
@@ -47,6 +48,7 @@ export default async function VariantPage({ params }: PageProps<"/catalogo/varia
         <h2 className="mb-2 font-semibold">Compra e venda por mês</h2>
         <PriceChart points={priceSeries(items)} />
       </section>
+      <SameItems items={items} byVariant={false} />
       <h2 className="pt-2 font-semibold">Artigos</h2>
       <ul className="space-y-2">
         {items.map((item) => (

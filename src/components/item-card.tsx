@@ -47,8 +47,8 @@ export function ItemCard({ item, platforms, photoUrl }: { item: ItemOverview; pl
         ) : (
           <>
             <p className="font-semibold">{money(item.purchase_price)}</p>
-            <p className="text-xs text-zinc-500">custo</p>
-            {item.asking_price !== null && <p className="text-sm text-zinc-600">pede {money(item.asking_price)}</p>}
+            <p className="text-xs text-zinc-500">pago</p>
+            {item.asking_price !== null && <p className="text-sm text-zinc-600 dark:text-zinc-400">pedes {money(item.asking_price)}</p>}
           </>
         )}
       </div>
