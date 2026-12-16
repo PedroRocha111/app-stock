@@ -3,9 +3,20 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient, requireUser } from "@/lib/supabase/server";
-import { TERMS_VERSION, isAccountType } from "@/lib/account";
+import { PHONE_RE, TERMS_VERSION, isAccountType } from "@/lib/account";
 
-export type AuthState = { error?: string; message?: string; email?: string; name?: string; type?: string } | undefined;
+export type AuthState =
+  | {
+      error?: string;
+      message?: string;
+      email?: string;
+      name?: string;
+      lastName?: string;
+      type?: string;
+      businessName?: string;
+      phone?: string;
+    }
+  | undefined;
 
 async function origin() {
   const h = await headers();
@@ -24,20 +35,36 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
 }
 
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const email = String(formData.get("email") ?? "").trim();
+  const clean = (k: string) => String(formData.get(k) ?? "").trim().replace(/\s+/g, " ");
+  const email = clean("email");
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
-  const name = String(formData.get("full_name") ?? "").trim().replace(/\s+/g, " ");
-  const type = String(formData.get("account_type") ?? "");
-  const back = { email, name, type };
+  const name = clean("full_name");
+  const lastName = clean("last_name");
+  const type = clean("account_type");
+  const businessName = type === "micro" || type === "empresa" ? clean("business_name") : "";
+  const phone = type === "empresa" ? clean("phone") : "";
+  const back = { email, name, lastName, type, businessName, phone };
+
   if (!name) return { error: "Escreve o teu nome.", ...back };
-  if (name.length > 100) return { error: "O nome é demasiado comprido.", ...back };
+  if (!lastName) return { error: "Escreve o teu apelido.", ...back };
+  if (name.length > 100 || lastName.length > 100) return { error: "O nome ou o apelido são demasiado compridos.", ...back };
   if (!isAccountType(type)) return { error: "Escolhe o tipo de conta.", ...back };
+  if (businessName.length > 120) return { error: "O nome do negócio é demasiado comprido.", ...back };
+  if (phone && !PHONE_RE.test(phone)) return { error: "O telefone só pode ter números (ex: +351 912 345 678).", ...back };
   if (!email || !password) return { error: "Preenche o email e a palavra-passe.", ...back };
   if (password.length < 8) return { error: "A palavra-passe deve ter pelo menos 8 caracteres.", ...back };
   if (password !== confirm) return { error: "As duas palavras-passe não são iguais.", ...back };
   if (formData.get("terms") !== "on")
     return { error: "Para criar conta tens de aceitar os Termos de Utilização e a Política de Privacidade.", ...back };
+
+  const profile = {
+    full_name: name,
+    last_name: lastName,
+    account_type: type,
+    business_name: businessName || null,
+    phone: phone || null,
+  };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -45,17 +72,19 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     password,
     options: {
       emailRedirectTo: `${await origin()}/auth/callback`,
-      // Vai para o perfil (tabela profiles) através de um trigger na base de dados.
-      data: { full_name: name, account_type: type, terms_version: TERMS_VERSION },
+      // A base de dados copia estes dados para o perfil (trigger em 0005/0006).
+      data: { ...profile, terms_version: TERMS_VERSION },
     },
   });
   if (error) return { error: traduzir(error.message), ...back };
-  if (!data.session) {
+  if (!data.session || !data.user) {
     return {
       message: "Conta criada! Abre o email de confirmação que te enviámos e depois volta aqui para entrar.",
       email,
     };
   }
+  // Garantia extra: grava o perfil também a partir da app, já com a sessão nova.
+  await supabase.from("profiles").upsert({ id: data.user.id, ...profile });
   redirect("/");
 }
 
