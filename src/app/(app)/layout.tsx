@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LogoMark, Wordmark } from "@/components/logo";
 import { NavLinks } from "@/components/nav-links";
+import { InstallListener } from "@/components/install-listener";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -23,6 +24,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </Link>
       </header>
       <main className="flex-1 px-4 pb-28">{children}</main>
+      <InstallListener />
       <Suspense>
         <NavLinks />
       </Suspense>
