@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- fotos privadas com links temporários do Supabase */
 export function Photo({ url, name, size = "md" }: { url?: string | null; name: string; size?: "md" | "lg" }) {
-  const cls = size === "lg" ? "h-24 w-24 rounded-2xl text-3xl" : "h-full w-full rounded-xl text-2xl";
+  const cls = size === "lg" ? "h-24 w-24 rounded-2xl text-3xl" : "h-full w-full rounded-xl text-2xl group-data-[compact=true]:rounded-lg group-data-[compact=true]:text-base";
   if (url) return <img src={url} alt={name} className={`${cls} object-cover`} loading="lazy" />;
   const initials = name
     .split(" ")

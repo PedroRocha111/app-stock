@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { STATE_LABELS, type ItemOverview } from "@/lib/types";
+import type { ItemOverview } from "@/lib/types";
 
 // Exporta todos os artigos para um ficheiro que o Excel abre diretamente (CSV com ; e BOM).
 export async function GET() {
@@ -8,32 +8,19 @@ export async function GET() {
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims?.sub) return NextResponse.json({ error: "Sem sessão" }, { status: 401 });
 
-  const [{ data, error }, { data: platforms }] = await Promise.all([
-    supabase.from("item_overview").select("*").order("purchase_date", { ascending: false }),
-    supabase.from("platforms").select("id, name"),
-  ]);
+  const { data, error } = await supabase.from("item_overview").select("*").order("purchase_date", { ascending: false });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  const pname = new Map((platforms ?? []).map((p) => [p.id, p.name]));
 
+  // Só o essencial: o que é, quanto custou, quanto rendeu.
   const cols: [string, (r: ItemOverview) => unknown][] = [
-    ["Marca", (r) => r.brand_name],
-    ["Modelo", (r) => r.model_name],
-    ["Variante", (r) => r.variant_name],
+    ["Artigo", (r) => [r.brand_name, r.model_name, r.variant_name].filter(Boolean).join(" ")],
     ["Categoria", (r) => r.category_name],
-    ["Estado", (r) => STATE_LABELS[r.state] ?? r.state],
     ["Situação", (r) => (r.status === "vendido" ? "Vendido" : "Em stock")],
     ["Data de compra", (r) => r.purchase_date],
     ["Preço de compra (€)", (r) => r.purchase_price],
-    ["Comprado em", (r) => r.purchase_platform_name],
-    ["Preço anunciado (€)", (r) => r.asking_price],
-    ["Anunciado em", (r) => r.listed_platform_ids.map((id) => pname.get(id)).filter(Boolean).join(", ")],
     ["Data de venda", (r) => r.sale_date],
     ["Preço de venda (€)", (r) => r.sale_price],
-    ["Taxas (€)", (r) => r.fees],
-    ["Portes (€)", (r) => r.shipping_cost],
-    ["Vendido em", (r) => r.sale_platform_name],
-    ["Lucro líquido (€)", (r) => r.net_profit],
-    ["Notas", (r) => r.notes],
+    ["Lucro (€)", (r) => r.net_profit],
   ];
 
   const cell = (v: unknown) => {

@@ -5,17 +5,17 @@ import { Photo } from "./photo";
 
 export function CatalogCard({ href, name, url, stats, sub }: { href: string; name: string; url?: string | null; stats: Stats; sub?: string }) {
   return (
-    <Link href={href} className="card flex flex-col gap-2 p-2 active:scale-[.99]">
+    <Link href={href} className="card flex flex-col gap-2 p-2 active:scale-[.99] group-data-[compact=true]:gap-1 group-data-[compact=true]:p-1">
       <div className="aspect-square w-full">
         <Photo url={url} name={name} />
       </div>
-      <div className="px-1 pb-1">
-        <p className="truncate font-semibold">{name}</p>
-        <p className="text-xs text-zinc-500">
+      <div className="px-1 pb-1 group-data-[compact=true]:px-0.5 group-data-[compact=true]:pb-0">
+        <p className="truncate font-semibold group-data-[compact=true]:text-xs">{name}</p>
+        <p className="text-xs text-zinc-500 group-data-[compact=true]:hidden">
           {sub ? `${sub} · ` : ""}
           {stats.units} un. · {stats.sold} vend.
         </p>
-        <p className={`text-sm font-semibold tabular-nums ${stats.profit >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600"}`}>
+        <p className={`text-sm font-semibold tabular-nums group-data-[compact=true]:text-[11px] ${stats.profit >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600"}`}>
           {stats.sold ? money(stats.profit) : <span className="font-normal text-zinc-400">sem vendas</span>}
         </p>
       </div>
