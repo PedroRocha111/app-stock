@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Builder Lojas</title>
+<meta name="description" content="Stock Builder Lojas: gestão para lojas de telemóveis e informática. Equipamentos por IMEI e número de série, retomas com preço sugerido, encomendas de transportadoras e lucro por unidade.">
+<!-- Configuração: endereço da app e email que recebe os pedidos. -->
+<meta name="sb:app-url" content="https://app-stock-tau.vercel.app">
+<meta name="sb:contact-email" content="">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a trade tool for shop owners: practical, exact, written like the counter talks
+   IDEA   the shop counter: a shelf of labelled parcels, a drawer of phones each with its IMEI
+   PICTURE the live counter screen: parcels arriving and being collected, units in stock, today's numbers
+   COLOUR the Stock Builder black and white; green for profit and done, red for loss and late
+   TYPE   Geist 900 display, Geist text, Geist Mono for IMEI, codes and shelf slots (real codes, not decoration)
+   LAYOUT black hero with title row and full-width counter screen; white and paper bands below; black contact band */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0a0a);--paper:light-dark(#f2f2f0,#111111);--card:light-dark(#ffffff,#161616);--ink:light-dark(#0a0a0a,#f2f2f0);--mute:light-dark(#5d5d5a,#a3a3a0);--line:light-dark(#e2e2de,#2a2a2a);--up:light-dark(#0a8a4e,#2ecc80);--down:light-dark(#e0174f,#ff4d7a);--upbg:light-dark(#e4f5ec,#0f2a1d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,70px);font-weight:900}
+h2{font-size:clamp(32px,4.2vw,50px);font-weight:900}
+h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.92em}
+.wrap{max-width:1240px;margin-inline:auto}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.dark{background:#0a0a0a;color:#f2f2f0;--card:#161616;--line:#2a2a2a;--mute:#a3a3a0;--ink:#f2f2f0;--up:#2ecc80;--down:#ff4d7a;--upbg:#0f2a1d;--bg:#0a0a0a;color-scheme:dark}
+.paper{background:var(--paper)}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:60ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font:600 16px/1 Geist,sans-serif;text-decoration:none;border:2px solid currentColor;cursor:pointer;background:transparent;color:inherit;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--up);outline-offset:2px}
+.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dark .solid,.nav .solid{background:#f2f2f0;color:#0a0a0a;border-color:#f2f2f0}
+.solid:hover{opacity:.88}
+.tag{display:inline-block;justify-self:start;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;border:1.5px dashed currentColor;white-space:nowrap}
+.tag.live{border-style:solid;color:var(--up)}
+.head2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px;align-items:end;margin-bottom:44px}
+.head2>div{display:grid;gap:14px;justify-items:start}
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:#0a0a0a;color:#f2f2f0;border-bottom:1px solid #222}
+.nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px;padding-inline:max(5vw,16px)}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:38px;height:38px}
+.wm{display:inline-flex;flex-direction:column;line-height:.95}
+.wm b{font-weight:900;font-size:19px;letter-spacing:.02em}
+.wm i{font:700 12.5px "Geist Mono",ui-monospace,monospace;letter-spacing:.34em;font-style:normal}
+.badge{font-weight:800;font-size:13px;background:#f2f2f0;color:#0a0a0a;border-radius:6px;padding:4px 8px;margin-left:4px}
+.links{display:flex;gap:22px;margin-left:auto;font-size:15px}
+.links a{text-decoration:none;opacity:.8}
+.links a:hover{opacity:1}
+.nav .btn{min-height:42px;padding:0 16px;font-size:15px}
+/* hero */
+.htop{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px 56px;align-items:end}
+.htop .lead{color:#c9c9c6;margin-top:20px}
+.hcta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hfacts{display:grid;gap:14px;font-size:15px;color:#c9c9c6;border-left:2px solid #333;padding-left:22px}
+.hfacts strong{display:block;color:#fff;font-size:17px}
+.win{margin-top:clamp(40px,5vw,64px);background:#f2f2f0;color:#0a0a0a;border-radius:14px 14px 0 0;box-shadow:0 0 0 1px #2a2a2a;overflow:hidden;color-scheme:light;--card:#fff;--line:#e2e2de;--mute:#5d5d5a;--up:#0a8a4e;--down:#e0174f;--ink:#0a0a0a;--upbg:#e4f5ec}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#e6e6e2;font-size:13px;color:#5d5d5a}
+.bar i{width:11px;height:11px;border-radius:50%;background:#c9c9c4}
+.bar span{margin-left:10px;background:#fff;border-radius:6px;padding:3px 12px}
+.screen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:20px}
+.k{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 0 0 1px #e2e2de}
+.k small{display:block;font-size:13px;color:#5d5d5a}
+.k b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.k em{font-style:normal;font-size:13px;color:#5d5d5a}
+.pane{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 0 0 1px #e2e2de;grid-column:span 2}
+.pane h4{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.pane h4 span{font-weight:400;color:#5d5d5a;font-size:13px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px;padding:8px 10px;border-radius:8px;background:#f7f7f5;animation:in .5s ease both}
+.list p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list small{display:block;color:#5d5d5a;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+.slot{font:700 14px "Geist Mono",monospace;background:#0a0a0a;color:#fff;border-radius:6px;padding:6px 8px;min-width:44px;text-align:center}
+.st{font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.st.done{background:var(--upbg);color:var(--up)}
+.st.wait{background:#ececea;color:#0a0a0a}
+.st.late{background:#fde7ee;color:#e0174f}
+.ph{width:34px;height:34px;border-radius:8px;background:#0a0a0a;display:grid;place-items:center}
+.ph svg{width:18px;height:18px}
+.list b{font-variant-numeric:tabular-nums;white-space:nowrap}
+@keyframes in{from{opacity:0;transform:translateY(-8px)}}
+.sample{font-size:13px;color:#8d8d89;margin-top:12px;padding-bottom:clamp(28px,4vw,48px)}
+/* carriers */
+.carr{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;justify-content:space-between}
+.carr p{color:var(--mute);max-width:32ch}
+.carr ul{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
+.carr li{font-weight:700;font-size:17px;padding:10px 16px;border:2px solid var(--ink);border-radius:10px;white-space:nowrap}
+/* device card */
+.dev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.unit{background:var(--card);box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:22px;display:grid;gap:14px}
+.unit header{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.unit dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0;font-size:15px}
+.unit dt{color:var(--mute)}
+.unit dd{margin:0;text-align:right;font-weight:600}
+.batt{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.batt i{display:block;height:100%;background:var(--up)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.checks li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px}
+.checks svg{width:26px;height:26px}
+.checks b{display:block}
+.checks span{color:var(--mute)}
+/* trade-in */
+.trade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px}
+.ctl{background:var(--card);border-radius:14px;padding:24px;box-shadow:0 0 0 1px var(--line);display:grid;gap:18px;align-content:start}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+select,input,textarea{font:16px Geist,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:100px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:600 15px Geist,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.out{border-radius:14px;padding:clamp(22px,3vw,34px);display:grid;gap:16px;align-content:start;background:#0a0a0a;color:#f2f2f0}
+.out .big{font-size:clamp(60px,8.5vw,104px);font-weight:900;letter-spacing:-.04em;line-height:.9;font-variant-numeric:tabular-nums;color:#2ecc80}
+.rows{display:grid;gap:6px;font-size:15px;color:#c9c9c6;border-top:1px solid #2a2a2a;padding-top:14px}
+.row{display:flex;justify-content:space-between;gap:12px}
+.row b{color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap}
+.out .row b{color:#fff}
+/* parcels */
+.route{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;list-style:none;margin:0 0 44px;padding:0}
+.route::before{content:"";position:absolute;left:5%;right:5%;top:31px;height:8px;background:var(--ink);border-radius:4px}
+.route li{position:relative;display:grid;gap:8px;align-content:start}
+.stop{width:70px;height:70px;border-radius:50%;background:var(--paper);border:8px solid var(--ink);display:grid;place-items:center}
+.stop svg{width:28px;height:28px}
+.route p{color:var(--mute);font-size:15px}
+.pk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}
+.card{background:var(--card);box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:22px;display:grid;gap:14px;align-content:start}
+.card p{color:var(--mute)}
+.hb{display:grid;gap:10px}
+.hb div{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:12px;align-items:center;font-size:15px}
+.hb i{display:block;height:22px;border-radius:5px;background:var(--ink)}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+/* features grid */
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.f{background:var(--card);border-radius:14px;padding:22px;box-shadow:0 0 0 1px var(--line);display:grid;gap:12px;align-content:start}
+.f p{color:var(--mute)}
+.dark .f{background:#161616;box-shadow:0 0 0 1px #2a2a2a}
+.perm{width:100%;border-collapse:collapse;font-size:15px}
+.perm th,.perm td{padding:10px 8px;border-bottom:1px solid #2a2a2a;text-align:left}
+.perm th:not(:first-child),.perm td:not(:first-child){text-align:center}
+.perm thead th{font-size:13px;color:#a3a3a0;font-weight:600}
+.y{color:#2ecc80;font-weight:800}.n{color:#555}
+.scroll{overflow-x:auto}
+.team{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+/* faq, contact */
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px 56px}
+details{border-bottom:1.5px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";font-size:24px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{color:var(--mute);padding-bottom:14px;max-width:62ch}
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px 64px;align-items:start}
+.contact .lead{color:#c9c9c6;margin-top:18px}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;background:#161616;border-radius:14px;padding:24px;box-shadow:0 0 0 1px #2a2a2a}
+form .full{grid-column:1/-1}
+form input,form select,form textarea{background:#0a0a0a;border-color:#333;color:#f2f2f0}
+.ok{grid-column:1/-1;border-radius:10px;padding:14px;background:#0f2a1d;color:#bff0d6;font-size:15px}
+.ok[hidden],.err[hidden]{display:none}
+.err{color:#ff4d7a;font-size:14px;grid-column:1/-1}
+.cl{display:grid;gap:14px;margin-top:28px;color:#c9c9c6}
+.cl div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+.cl svg{width:22px;height:22px;margin-top:2px}
+footer{border-top:1px solid #222}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:18px;font-size:15px;color:#a3a3a0}
+footer small{color:#8d8d89;font-size:14px}
+@media(max-width:1000px){.links{display:none}.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.htop,.head2,.dev,.trade,.pk,.team,.faq,.contact{grid-template-columns:minmax(0,1fr)}.screen{grid-template-columns:repeat(2,minmax(0,1fr))}.route{grid-template-columns:minmax(0,1fr);gap:26px}.route::before{left:31px;right:auto;top:10px;bottom:10px;width:8px;height:auto}.route li{grid-template-columns:70px minmax(0,1fr);column-gap:18px}.route li>*:not(.stop){grid-column:2}.route .stop{grid-row:1/span 3}}
+@media(max-width:600px){.nav .ghost{display:none}.feats{grid-template-columns:minmax(0,1fr)}.screen{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px;gap:10px}.pane{grid-column:1/-1}form{grid-template-columns:minmax(0,1fr)}.k b{font-size:20px}.wm b{font-size:16px}.logo svg{width:32px;height:32px}.hb div{grid-template-columns:84px minmax(0,1fr) 36px}.badge{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#topo" aria-label="Stock Builder Lojas, início"><span class="mk"></span><span class="wm"><b>STOCK</b><i>BUILDER</i></span><span class="badge">LOJAS</span></a>
+    <nav class="links" aria-label="Secções">
+      <a href="#equipamentos">Equipamentos</a><a href="#retomas">Retomas</a><a href="#encomendas">Encomendas</a><a href="#equipa">Equipa</a><a href="../">Stock Builder</a>
+    </nav>
+    <a class="btn ghost" data-app="/login" href="#">Entrar</a>
+    <a class="btn solid" href="#contacto">Pedir demonstração</a>
+  </div>
+</header>
+
+<main id="topo">
+<section class="band dark" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="htop">
+      <div>
+        <h1>O balcão da tua loja de telemóveis e informática, num só sítio.</h1>
+        <p class="lead">Cada equipamento com o seu IMEI ou número de série, as retomas com o preço certo, e as encomendas das transportadoras que recebes para os clientes levantarem. Do Stock Builder, para lojas.</p>
+        <div class="hcta"><a class="btn solid" href="#contacto">Pedir demonstração</a><a class="btn" href="#retomas">Experimentar o simulador de retoma</a></div>
+      </div>
+      <div class="hfacts">
+        <div><strong>Lucro por unidade</strong>Não por referência: cada telemóvel tem o seu custo e a sua margem.</div>
+        <div><strong>Retomas sem palpites</strong>Preço máximo a pagar, a partir do que já vendeste.</div>
+        <div><strong>Ponto de recolha organizado</strong>Volumes por prateleira, quem levantou e o que está atrasado.</div>
+      </div>
+    </div>
+
+    <div class="win" aria-label="Exemplo do ecrã de balcão">
+      <div class="bar"><i></i><i></i><i></i><span>Stock Builder Lojas · Balcão</span></div>
+      <div class="screen">
+        <div class="k"><small>Equipamentos em stock</small><b id="kStock">86</b><em>14 320 € investidos</em></div>
+        <div class="k"><small>Lucro este mês</small><b style="color:var(--up)" id="kLucro">4 180 €</b><em id="kVend">52 vendas</em></div>
+        <div class="k"><small>Retomas este mês</small><b>19</b><em>margem média 31%</em></div>
+        <div class="k"><small>Volumes por levantar</small><b id="kVol">23</b><em id="kLate">2 há mais de 5 dias</em></div>
+        <div class="pane"><h4>Encomendas no balcão <span>agora</span></h4><ul class="list" id="parcels"></ul></div>
+        <div class="pane"><h4>Últimos equipamentos <span>por IMEI ou nº de série</span></h4><ul class="list" id="units"></ul></div>
+      </div>
+    </div>
+    <p class="sample">Dados de exemplo.</p>
+  </div>
+</section>
+
+<section class="band" aria-label="Transportadoras">
+  <div class="wrap carr">
+    <p>Recebes volumes de várias transportadoras? Fica tudo no mesmo registo, com prateleira e prazo.</p>
+    <ul><li>CTT</li><li>DPD</li><li>Chronopost</li><li>GLS</li><li>UPS</li><li>SEUR</li><li>InPost</li><li>Nacex</li></ul>
+  </div>
+</section>
+
+<section class="band paper" id="equipamentos">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Cada equipamento tem ficha própria.</h2>
+      <p class="lead">Dois iPhone 13 iguais não valem o mesmo: um tem a bateria a 82%, o outro veio com caixa. O Stock Builder guarda a história de cada unidade, da compra à venda.</p>
+    </div>
+    <div class="dev">
+      <article class="unit">
+        <header><div><h3>Apple iPhone 13 · 128 GB</h3><span style="color:var(--mute)">Meia-noite · Muito bom</span></div><span class="tag live">Em stock</span></header>
+        <dl>
+          <dt>IMEI</dt><dd class="mono">35 391611 482736 4</dd>
+          <dt>Origem</dt><dd>Retoma ao balcão</dd>
+          <dt>Custo</dt><dd>290,00 €</dd>
+          <dt>Preço de venda</dt><dd>449,00 €</dd>
+          <dt>Margem prevista</dt><dd style="color:var(--up)">+54%</dd>
+          <dt>Em stock há</dt><dd>12 dias</dd>
+        </dl>
+        <div><div class="row" style="font-size:14px;margin-bottom:6px"><span style="color:var(--mute)">Saúde da bateria</span><b>86%</b></div><div class="batt"><i style="width:86%"></i></div></div>
+        <p class="sample" style="padding:0;margin:0">Ficha de exemplo.</p>
+      </article>
+      <ul class="checks">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>IMEI e número de série</b><span>Procura um equipamento pelo IMEI e vês logo de onde veio, quanto custou e se já foi vendido.</span></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Estado, cor, capacidade e acessórios</b><span>Marca, modelo e variante bem arrumados, para os históricos de preço baterem certo.</span></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Lucro líquido em cada venda</b><span>Preço menos taxas, portes e custo. Na loja, online ou no Marketplace.</span></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Leitura por câmara</b><span>Fotografa a caixa ou a etiqueta e o IMEI ou o código de barras entram sozinhos. <span class="tag">Em desenvolvimento</span></span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="retomas">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Quanto pagar por uma retoma?</h2>
+      <p class="lead">O cliente quer vender o telemóvel antigo. Escolhe o modelo e o estado: o Stock Builder diz quanto podes pagar para ganhares a margem que queres, com base no que já vendeste.</p>
+    </div>
+    <div class="trade">
+      <div class="ctl">
+        <label for="tModel">Modelo<select id="tModel"></select></label>
+        <div style="display:grid;gap:8px"><span style="font-weight:600;font-size:15px">Estado</span><div class="seg" id="tState" role="group" aria-label="Estado do equipamento"></div></div>
+        <label for="tMargin">Margem que queres ganhar<select id="tMargin"><option value="20">20%</option><option value="25">25%</option><option value="30" selected>30%</option><option value="40">40%</option></select></label>
+        <p class="sample" style="padding:0;margin:0">Histórico de exemplo. Na app usa as tuas vendas.</p>
+      </div>
+      <div class="out" aria-live="polite">
+        <span>Podes pagar até</span>
+        <div class="big" id="tMax">—</div>
+        <div class="rows" id="tRows"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="encomendas">
+  <div class="wrap">
+    <div class="head2">
+      <div><span class="tag">Em desenvolvimento</span><h2>As encomendas das transportadoras, sem caixas perdidas.</h2></div>
+      <p class="lead">Muitas lojas são ponto de recolha. Os volumes chegam de transportadoras diferentes, ficam numa prateleira e alguém tem de se lembrar de os devolver. Isto passa a ser um registo, não um caderno.</p>
+    </div>
+    <ol class="route" id="route"></ol>
+    <div class="pk">
+      <article class="card">
+        <h3>Volumes recebidos este mês, por transportadora</h3>
+        <div class="hb" id="hb"></div>
+        <p class="sample" style="padding:0;margin:0">Exemplo de uma loja.</p>
+      </article>
+      <article class="card">
+        <h3>Também para o que envias</h3>
+        <p>Quando vendes online, regista a transportadora, o número de seguimento e os portes na própria venda. Os portes entram nas contas do lucro.</p>
+        <div class="row" style="font-size:15px"><span>Venda · Lenovo ThinkPad T14</span><b style="color:var(--up)">+96,50 €</b></div>
+        <div class="row" style="font-size:15px;color:var(--mute)"><span>Envio CTT Expresso · <code>EA123456789PT</code></span><b>−6,90 €</b></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="equipa">
+  <div class="wrap">
+    <div class="head2">
+      <div><span class="tag">Em desenvolvimento</span><h2>Um acesso para cada pessoa da loja.</h2></div>
+      <p class="lead">O funcionário do balcão regista retomas e entrega volumes. O dono vê margens e relatórios. O contabilista exporta o que precisa.</p>
+    </div>
+    <div class="team">
+      <article class="f">
+        <h3>Permissões por função</h3>
+        <div class="scroll"><table class="perm"><thead><tr><th>Pode</th><th>Dono</th><th>Balcão</th><th>Contabilista</th></tr></thead><tbody id="perm"></tbody></table></div>
+      </article>
+      <div style="display:grid;gap:22px">
+        <article class="f"><h3>Várias lojas</h3><p>Stock e encomendas separados por loja, e um resumo de todas para o dono.</p></article>
+        <article class="f"><h3>Relatórios mensais</h3><p>Faturado, lucro líquido, retomas, equipamentos parados e volumes entregues, num só relatório.</p></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="perguntas">
+  <div class="wrap faq">
+    <h2>Perguntas de quem tem loja</h2>
+    <div id="faq"></div>
+  </div>
+</section>
+
+<section class="band dark" id="contacto">
+  <div class="wrap contact">
+    <div>
+      <h2>Procuramos as primeiras lojas parceiras.</h2>
+      <p class="lead">Começamos pelo Porto. As primeiras lojas ajudam a definir o Stock Builder Lojas e têm acesso antecipado a tudo o que estamos a construir.</p>
+      <div class="cl">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Visita à loja ou demonstração online.</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Ajudamos a trazer o stock que já tens em Excel.</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Contacto direto com quem faz o produto.</span></div>
+      </div>
+    </div>
+    <form id="form" novalidate>
+      <label for="fNome">Nome<input id="fNome" name="nome" autocomplete="name" required></label>
+      <label for="fLoja">Loja<input id="fLoja" name="loja" autocomplete="organization"></label>
+      <label for="fEmail">Email<input id="fEmail" name="email" type="email" autocomplete="email" required></label>
+      <label for="fTel">Telefone<input id="fTel" name="telefone" type="tel" autocomplete="tel"></label>
+      <label for="fTipo">A loja vende<select id="fTipo" name="tipo"><option>Telemóveis</option><option>Informática</option><option>Telemóveis e informática</option><option>Outro</option></select></label>
+      <label for="fPk">Recebes encomendas de transportadoras?<select id="fPk" name="encomendas"><option>Sim, várias por dia</option><option>Sim, algumas por semana</option><option>Não</option></select></label>
+      <label class="full" for="fMsg">Mensagem<textarea id="fMsg" name="mensagem" placeholder="Localidade, quantos equipamentos tens em stock, quantas pessoas trabalham na loja…"></textarea></label>
+      <p class="err" id="fErr" hidden></p>
+      <button class="btn solid full" type="submit">Quero ser loja parceira</button>
+      <p class="ok" id="fOk" hidden></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="band dark" style="padding-block:36px">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="Stock Builder"><span class="mk"></span><span class="wm"><b>STOCK</b><i>BUILDER</i></span></a>
+    <nav aria-label="Rodapé"><a href="../">Stock Builder</a><a data-app="/login" href="#">Entrar</a><a data-app="/privacidade" href="#">Privacidade</a><a data-app="/termos" href="#">Termos</a><a data-app="/cookies" href="#">Cookies</a></nav>
+    <small>© 2026 Stock Builder</small>
+  </div>
+</footer>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const eur = (v, d = 0) => v.toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/ | /g, " ") + " €";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Logótipo */
+const ARM = "M10,178 L160,178 C184,178 194,162 190,138 L178,66 C182,42 170,22 146,20 C124,18 110,30 112,46 C113,56 120,62 130,64 L142,108 C138,80 120,62 96,64 C68,66 50,90 42,114 C34,120 20,124 10,126 Z";
+let n = 0;
+document.querySelectorAll(".mk").forEach((el) => {
+  const id = "sb" + n++;
+  el.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="${id}a"><path d="${ARM}"/></clipPath><clipPath id="${id}l"><rect width="100" height="200"/></clipPath></defs><path d="${ARM}" fill="currentColor" clip-path="url(#${id}l)"/><g clip-path="url(#${id}a)" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M100,150 H138 V118 H168 M100,170 H158 V140 M100,96 H122 V70 H158 M132,44 H160"/></g><g clip-path="url(#${id}a)" fill="currentColor"><circle cx="168" cy="118" r="7"/><circle cx="158" cy="140" r="7"/><circle cx="158" cy="70" r="7"/><circle cx="160" cy="44" r="7"/><circle cx="122" cy="96" r="5"/></g><path d="${ARM}" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg>`;
+});
+const APP = (document.querySelector('meta[name="sb:app-url"]')?.content || "").replace(/\/$/, "");
+document.querySelectorAll("[data-app]").forEach((a) => { a.href = APP + a.dataset.app; });
+
+/* Balcão: encomendas (exemplo) */
+const pool = [
+  { c: "DPD", who: "Ana M.", slot: "A3" }, { c: "CTT", who: "Rui P.", slot: "B1" }, { c: "GLS", who: "Marta S.", slot: "A1" },
+  { c: "InPost", who: "João F.", slot: "C2" }, { c: "UPS", who: "Sofia L.", slot: "B4" }, { c: "Chronopost", who: "Pedro C.", slot: "A2" },
+  { c: "SEUR", who: "Inês R.", slot: "C1" }, { c: "CTT", who: "Tiago V.", slot: "B2" },
+];
+const state = [
+  { ...pool[0], s: "wait", t: "chegou hoje · cliente avisado" },
+  { ...pool[1], s: "late", t: "há 6 dias · devolver amanhã" },
+  { ...pool[2], s: "done", t: "levantado às 11:42" },
+  { ...pool[3], s: "wait", t: "chegou ontem" },
+];
+const lbl = { wait: "Por levantar", late: "Atrasado", done: "Levantado" };
+const pRow = (p) => `<li><span class="slot">${esc(p.slot)}</span><p>${esc(p.c)} · ${esc(p.who)}<small>${esc(p.t)}</small></p><span class="st ${p.s}">${lbl[p.s]}</span></li>`;
+const parcels = $("#parcels");
+const drawP = () => { parcels.innerHTML = state.map(pRow).join(""); };
+drawP();
+let pi = 4, vol = 23;
+const tickP = () => {
+  const w = state.findIndex((p) => p.s === "wait");
+  if (w > -1 && Math.random() < .5) { state[w] = { ...state[w], s: "done", t: "levantado agora · código confirmado" }; vol--; }
+  else { state.unshift({ ...pool[pi++ % pool.length], s: "wait", t: "chegou agora · arrumado" }); state.length = 4; vol++; }
+  $("#kVol").textContent = vol;
+  drawP();
+};
+
+/* Balcão: equipamentos (exemplo) */
+const phone = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>';
+const laptop = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>';
+const units = [
+  { i: phone, t: "iPhone 13 · 128 GB", id: "IMEI 35 391611 •••• 364", v: "+159 €", up: 1 },
+  { i: laptop, t: "MacBook Air M1 · 8/256", id: "S/N C02F•••••Q6L", v: "em stock", up: 0 },
+  { i: phone, t: "Galaxy S22 · 128 GB", id: "IMEI 35 284417 •••• 911", v: "+88 €", up: 1 },
+  { i: laptop, t: "Lenovo ThinkPad T14", id: "S/N PF2•••••7K", v: "+96 €", up: 1 },
+  { i: phone, t: "Xiaomi 13T · 256 GB", id: "IMEI 86 711203 •••• 052", v: "em stock", up: 0 },
+];
+const uRow = (u) => `<li><span class="ph">${u.i}</span><p>${esc(u.t)}<small class="mono">${esc(u.id)}</small></p><b style="color:${u.up ? "var(--up)" : "var(--mute)"}">${u.v}</b></li>`;
+let ui = 0;
+const drawU = () => { $("#units").innerHTML = [0, 1, 2, 3].map((k) => uRow(units[(ui + k) % units.length])).join(""); };
+drawU();
+if (!reduce) setInterval(() => { if (document.hidden) return; tickP(); if (pi % 2) { ui = (ui + units.length - 1) % units.length; drawU(); } }, 3000);
+
+/* Simulador de retoma */
+const models = [
+  { n: "Apple iPhone 13 · 128 GB", sell: 449, sold: 14, days: 11 },
+  { n: "Apple iPhone 14 · 128 GB", sell: 559, sold: 9, days: 13 },
+  { n: "Samsung Galaxy S22 · 128 GB", sell: 339, sold: 8, days: 17 },
+  { n: "Xiaomi Redmi Note 12 · 128 GB", sell: 149, sold: 11, days: 9 },
+  { n: "MacBook Air M1 · 8/256 GB", sell: 649, sold: 6, days: 15 },
+];
+const states = [["Como novo", 1], ["Muito bom", .93], ["Bom", .84], ["Com defeito", .6]];
+const tm = $("#tModel"), ts = $("#tState"), tg = $("#tMargin");
+tm.innerHTML = models.map((m, i) => `<option value="${i}">${esc(m.n)}</option>`).join("");
+let si = 1;
+ts.innerHTML = states.map(([s], i) => `<button type="button" aria-pressed="${i === si}" data-i="${i}">${s}</button>`).join("");
+const calc = () => {
+  const m = models[tm.value], f = states[si][1], g = Number(tg.value) / 100;
+  const sell = Math.round(m.sell * f), fees = Math.round(sell * .03 + 4), net = sell - fees;
+  const max = Math.floor(net / (1 + g) / 5) * 5;
+  $("#tMax").textContent = eur(max);
+  $("#tRows").innerHTML = [
+    ["Venda média neste estado", eur(sell)], ["Taxas e custos de venda", "−" + eur(fees)], ["Valor líquido esperado", eur(net)],
+    [`Lucro se pagares ${eur(max)}`, "+" + eur(net - max)], ["Vendidos deste modelo", m.sold], ["Tempo médio até vender", m.days + " dias"],
+  ].map(([a, b]) => `<div class="row"><span>${a}</span><b>${b}</b></div>`).join("");
+};
+ts.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; si = Number(b.dataset.i); ts.querySelectorAll("button").forEach((x, j) => x.setAttribute("aria-pressed", String(j === si))); calc(); });
+tm.addEventListener("change", calc); tg.addEventListener("change", calc);
+calc();
+
+/* Percurso das encomendas */
+const ic = {
+  in: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/>',
+  shelf: '<path d="M3 4v16 M21 4v16 M3 9h18 M3 15h18 M7 9V6h4v3 M13 15v-4h4v4"/>',
+  bell: '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z M10 21h4"/>',
+  hand: '<path d="M4 12l5 5L20 6"/>',
+  back: '<path d="M9 14L4 9l5-5 M4 9h11a5 5 0 010 10h-3"/>',
+};
+const steps = [
+  ["in", "Recebe", "Lê o código do volume e escolhe a transportadora."],
+  ["shelf", "Arruma", "Cada volume fica com prateleira e data de chegada."],
+  ["bell", "Avisa", "O cliente recebe aviso de que a encomenda chegou."],
+  ["hand", "Entrega", "Confirma o código ou a identificação ao entregar."],
+  ["back", "Devolve", "Lista do que passou o prazo, por transportadora."],
+];
+$("#route").innerHTML = steps.map(([k, h, p]) => `<li><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg></span><h3>${h}</h3><p>${p}</p></li>`).join("");
+const vols = [["CTT", 142], ["DPD", 118], ["InPost", 74], ["GLS", 61], ["Chronopost", 38], ["UPS", 22]];
+const vmax = Math.max(...vols.map((v) => v[1]));
+$("#hb").innerHTML = vols.map(([c, v]) => `<div><span>${c}</span><i style="width:${(v / vmax) * 100}%"></i><b>${v}</b></div>`).join("");
+
+/* Permissões */
+const perms = [["Registar equipamentos e retomas", 1, 1, 0], ["Receber e entregar encomendas", 1, 1, 0], ["Ver custos e margens", 1, 0, 1], ["Relatórios e exportação", 1, 0, 1], ["Gerir utilizadores e lojas", 1, 0, 0]];
+$("#perm").innerHTML = perms.map(([p, ...v]) => `<tr><td>${p}</td>${v.map((x) => x ? '<td class="y">Sim</td>' : '<td class="n">—</td>').join("")}</tr>`).join("");
+
+/* Perguntas */
+const faqs = [
+  ["Substitui o meu programa de faturação?", "Não. O Stock Builder trata do stock, das retomas, das encomendas e do lucro de cada unidade. As faturas continuam a sair do programa de faturação certificado que já usas."],
+  ["Funciona para informática, não só telemóveis?", "Sim. Portáteis, tablets, consolas e componentes entram com número de série em vez de IMEI, com as mesmas contas de custo e margem."],
+  ["Já tenho o stock em Excel.", "Ajudamos-te a trazê-lo para o Stock Builder na demonstração, para começares com o histórico certo."],
+  ["O que já funciona hoje?", "Stock por marca, modelo e variante, lucro líquido por venda, finanças, catálogo, simulador de compra e exportação para Excel. A leitura por câmara, as encomendas das transportadoras e os acessos por pessoa estão em desenvolvimento."],
+  ["Os dados da loja ficam protegidos?", "Cada conta só vê os seus próprios dados, e a regra é aplicada na base de dados, não apenas na app. Podes exportar tudo quando quiseres."],
+];
+$("#faq").innerHTML = faqs.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${q}</summary><p>${a}</p></details>`).join("");
+
+/* Formulário */
+const MAIL = document.querySelector('meta[name="sb:contact-email"]')?.content || "";
+$("#form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target, err = $("#fErr"), ok = $("#fOk");
+  const nome = f.nome.value.trim(), email = f.email.value.trim();
+  err.hidden = true; ok.hidden = true;
+  if (!nome || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = "Indica o teu nome e um email válido."; err.hidden = false; return; }
+  const body = `Nome: ${nome}\nLoja: ${f.loja.value}\nEmail: ${email}\nTelefone: ${f.telefone.value}\nVende: ${f.tipo.value}\nEncomendas: ${f.encomendas.value}\n\n${f.mensagem.value}`;
+  if (MAIL) {
+    location.href = `mailto:${MAIL}?subject=${encodeURIComponent("Loja parceira · " + (f.loja.value || nome))}&body=${encodeURIComponent(body)}`;
+    ok.textContent = `Obrigado, ${nome}. Abrimos o teu email com o pedido pronto a enviar para ${MAIL}.`;
+  } else {
+    ok.textContent = `Obrigado, ${nome}. Esta é uma pré-visualização: o envio do pedido fica ligado quando o site for publicado.`;
+  }
+  ok.hidden = false;
+});
+}
+</script>
+</body>
+</html>
