@@ -5,11 +5,23 @@ Site público da marca Stock Builder, com duas páginas estáticas, sem build ne
 - `index.html`: a marca Stock Builder, para revendedores e lojas em geral.
 - `lojas/index.html`: **Stock Builder Lojas**, a versão para lojas de telemóveis e informática (IMEI e número de série, retomas, encomendas de transportadoras, equipa).
 
-As duas páginas ligam-se entre si e usam o mesmo logótipo (`favicon.svg` é o ícone da app).
+- `construcao/`, `restauracao/`, `madeiras/`: versões para construção e materiais, restaurantes, e madeiras e carpintarias.
+
+Todas as páginas ligam-se entre si e usam o mesmo logótipo (`favicon.svg` é o ícone da app).
+
+### Páginas de setor
+
+As páginas `construcao/`, `restauracao/` e `madeiras/` são geradas a partir de `_gerador/setores.mjs` (textos, exemplos e calculadoras) e usam `assets/setor.css`. Para mudar um texto ou acrescentar um setor, edita `setores.mjs` e corre na raiz do repositório:
+
+```
+node site/_gerador/gerar.mjs
+```
+
+Endereços por setor: `/lojas`, `/construcao`, `/restauracao`, `/madeiras`.
 
 ## Configurar
 
-No topo de `index.html` e de `lojas/index.html` há duas linhas para ajustar (iguais nas duas):
+No topo de cada página há duas linhas para ajustar (nas páginas de setor geradas, muda em `_gerador/setores.mjs`):
 
 ```html
 <meta name="sb:app-url" content="https://app-stock-tau.vercel.app">

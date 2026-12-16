@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Builder Restauração</title>
+<meta name="description" content="Stock Builder para restaurantes: stock de ingredientes com validade e lote, encomendas a fornecedores, desperdício e o custo de cada prato do menu.">
+<!-- Configuração: endereço da app e email que recebe os pedidos. -->
+<meta name="sb:app-url" content="https://app-stock-tau.vercel.app">
+<meta name="sb:contact-email" content="">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/setor.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#topo" aria-label="Stock Builder Restauração, início"><span class="mk"></span><span class="wm"><b>STOCK</b><i>BUILDER</i></span><span class="badge">RESTAURAÇÃO</span></a>
+    <nav class="links" aria-label="Secções"><a href="#despensa">Despensa</a><a href="#calculo">Custo do prato</a><a href="#fornecedores">Fornecedores</a><a href="#equipa">Equipa</a><a href="../">Stock Builder</a></nav>
+    <a class="btn ghost" data-app="/login" href="#">Entrar</a>
+    <a class="btn solid" href="#contacto">Pedir demonstração</a>
+  </div>
+</header>
+
+<main id="topo">
+<section class="band dark" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="htop">
+      <div>
+        <h1>A despensa do teu restaurante, com o custo de cada prato.</h1>
+        <p class="lead">Ingredientes com validade e lote, encomendas aos fornecedores, desperdício registado e o food cost de cada prato do menu. Sabes o que comprar, o que está a estragar-se e que pratos dão mesmo dinheiro.</p>
+        <div class="hcta"><a class="btn solid" href="#contacto">Pedir demonstração</a><a class="btn" href="#calculo">Calcular o custo de um prato</a></div>
+      </div>
+      <div class="hfacts"><div><strong>Custo de cada prato</strong>Ficha técnica com o preço real dos ingredientes.</div><div><strong>Validades à vista</strong>O que expira primeiro sai primeiro.</div><div><strong>Encomendas aos fornecedores</strong>Sugeridas pelo consumo e pelos mínimos.</div></div>
+    </div>
+    <p class="note"><span><b>Versão para restauração em preparação.</b> O essencial do Stock Builder (stock, custos, margens e exportação para Excel) já funciona. O que é próprio do setor está marcado como em desenvolvimento.</span></p>
+
+    <div class="win" aria-label="Exemplo do ecrã principal">
+      <div class="bar"><i></i><i></i><i></i><span>Stock Builder Restauração · Cozinha</span></div>
+      <div class="screen">
+        <div class="k"><small>Valor em stock</small><b>3 860 €</b><em>142 produtos</em></div><div class="k"><small>Food cost do mês</small><b style="color:var(--up)">29%</b><em>objetivo 30%</em></div><div class="k"><small>A expirar em 3 dias</small><b>6</b><em>84 € em produtos</em></div><div class="k"><small>Encomendas para amanhã</small><b>3</b><em>fornecedores</em></div>
+        <div class="pane"><h4>Validades e encomendas <span>agora</span></h4><ul class="list" id="left"></ul></div>
+        <div class="pane"><h4>Pratos do menu <span>food cost</span></h4><ul class="list"><li><span class="slot">P1</span><p>Bacalhau à Brás<small>custo 3,95 € · venda 14,50 €</small></p><b style="color:var(--up)">31%</b></li><li><span class="slot">P2</span><p>Francesinha<small>custo 4,62 € · venda 13,00 €</small></p><b style="color:var(--down)">40%</b></li><li><span class="slot">P3</span><p>Polvo à lagareiro<small>custo 8,95 € · venda 22,00 €</small></p><b style="color:var(--down)">46%</b></li><li><span class="slot">P4</span><p>Arroz de pato<small>custo 3,26 € · venda 12,50 €</small></p><b style="color:var(--up)">29%</b></li></ul></div>
+      </div>
+    </div>
+    <p class="sample">Dados de exemplo.</p>
+  </div>
+</section>
+
+<section class="band" aria-label="Zonas">
+  <div class="wrap carr">
+    <p>Organizado como a tua cozinha: o inventário faz-se por zona, em poucos minutos.</p>
+    <ul><li>Câmara frigorífica</li><li>Congelador</li><li>Despensa</li><li>Bar</li><li>Garrafeira</li></ul>
+  </div>
+</section>
+
+<section class="band paper" id="despensa">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Cada produto com validade, lote e consumo.</h2>
+      <p class="lead">Saber que tens natas não chega. Interessa quantas, até quando, em que pratos entram e quanto gastas por semana. É isso que evita faltas e lixo.</p>
+    </div>
+    <div class="dev">
+      <article class="unit">
+        <header><div><h3>Natas 35% · 1 L</h3><span style="color:var(--mute)">Lote 24-118 · Câmara frigorífica</span></div><span class="tag live">Usar primeiro</span></header>
+        <dl><dt>Em stock</dt><dd>6 un</dd><dt>Validade</dt><dd>amanhã</dd><dt>Custo</dt><dd>2,35 €/un</dd><dt>Entra em</dt><dd>Bacalhau à Brás, Carbonara</dd><dt>Consumo médio</dt><dd>9 un por semana</dd><dt>Mínimo</dt><dd>8 un</dd></dl>
+        <div><div class="row" style="font-size:14px;margin-bottom:6px"><span style="color:var(--mute)">Validade restante</span><b>10%</b></div><div class="batt"><i style="width:10%"></i></div></div>
+        <p class="sample" style="padding:0;margin:0">Ficha de exemplo.</p>
+      </article>
+      <ul class="checks"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Validade e lote em cada entrada</b><span>O que expira primeiro aparece primeiro. <span class="tag">Em desenvolvimento</span></span></div></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Fichas técnicas dos pratos</b><span>Ingredientes e quantidades de cada prato, com o custo atualizado. <span class="tag">Em desenvolvimento</span></span></div></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Desperdício registado</b><span>O que vai para o lixo fica com motivo e valor. <span class="tag">Em desenvolvimento</span></span></div></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Inventário por zona</b><span>Câmara, despensa e bar, contados no telemóvel. <span class="tag">Em desenvolvimento</span></span></div></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><div><b>Custos, preços e exportação</b><span>Custo, preço e exportação para Excel, como já hoje na app.</span></div></li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="calculo">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Quanto custa, de facto, o teu prato?</h2>
+      <p class="lead">Escolhe o prato e o preço no menu. O Stock Builder soma os ingredientes, tira o IVA e diz-te o food cost e o preço a cobrar para ficares nos 30%.</p>
+    </div>
+    <div class="trade">
+      <div class="ctl">
+        <label for="cPrato">Prato<select id="cPrato"></select></label>
+        <label for="cPreco">Preço no menu, com IVA (€)<input id="cPreco" type="number" min="1" step="0.5" inputmode="decimal"></label>
+        <div class="calc-items" id="cIng"></div>
+        <p class="sample" style="padding:0;margin:0">Valores de exemplo. Na app usa os teus custos e preços.</p>
+      </div>
+      <div class="out" aria-live="polite">
+        <span>Food cost do prato</span>
+        <div class="big" id="cBig">—</div>
+        <div class="rows" id="cRows"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="fornecedores">
+  <div class="wrap">
+    <div class="head2">
+      <div><span class="tag">Em desenvolvimento</span><h2>Do fornecedor ao prato, com menos desperdício.</h2></div>
+      <p class="lead">Os fornecedores entregam a horas diferentes, os produtos têm validades curtas e o inventário costuma ficar para o fim do mês. Cada passo passa a ficar registado.</p>
+    </div>
+    <ol class="route"><li><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6"/></svg></span><h3>Encomenda</h3><p>Sugerida pelo consumo e pelos mínimos de cada produto.</p></li><li><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/></svg></span><h3>Recebe</h3><p>Confere quantidades, validade e lote.</p></li><li><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16 M21 4v16 M3 9h18 M3 15h18 M7 9V6h4v3 M13 15v-4h4v4"/></svg></span><h3>Arruma</h3><p>Por zona, com o que expira primeiro à frente.</p></li><li><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h13a5 5 0 01-5 5H8a5 5 0 01-5-5z M16 12h5 M8 8c0-2 2-2 2-4 M12 8c0-2 2-2 2-4"/></svg></span><h3>Usa</h3><p>Saídas por prato vendido ou por consumo.</p></li><li><span class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13 M8 12h13 M8 18h13 M3 6h1 M3 12h1 M3 18h1"/></svg></span><h3>Conta</h3><p>Inventário e desperdício no fim da semana.</p></li></ol>
+    <div class="pk">
+      <article class="card">
+        <h3>Desperdício este mês, em euros</h3>
+        <div class="hb"><div><span>Legumes</span><i style="width:100.0%"></i><b>186 €</b></div><div><span>Peixe</span><i style="width:76.3%"></i><b>142 €</b></div><div><span>Pão</span><i style="width:51.6%"></i><b>96 €</b></div><div><span>Lacticínios</span><i style="width:39.8%"></i><b>74 €</b></div><div><span>Carne</span><i style="width:31.2%"></i><b>58 €</b></div></div>
+        <p class="sample" style="padding:0;margin:0">Exemplo.</p>
+      </article>
+      <article class="card">
+        <h3>Encomendas aos fornecedores</h3>
+        <p>Com base no consumo e nos mínimos, o Stock Builder sugere a encomenda de cada fornecedor. Quando a encomenda chega, confere-se e a entrada fica feita.</p>
+        <div class="row" style="font-size:15px"><span>Sugestão · distribuidor de frescos</span><b style="color:var(--up)">14 linhas · 286 €</b></div><div class="row" style="font-size:15px;color:var(--mute)"><span>Sugestão · bebidas</span><b>6 linhas · 172 €</b></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="equipa">
+  <div class="wrap">
+    <div class="head2">
+      <div><span class="tag">Em desenvolvimento</span><h2>Cozinha, sala e gerência, com acessos diferentes.</h2></div>
+      <p class="lead">A cozinha dá entradas, regista desperdício e faz encomendas. A gerência vê o food cost e as margens. O contabilista exporta o que precisa.</p>
+    </div>
+    <div class="team">
+      <article class="f">
+        <h3>Permissões por função</h3>
+        <div class="scroll"><table class="perm"><thead><tr><th>Pode</th><th>Gerência</th><th>Cozinha</th><th>Contabilista</th></tr></thead><tbody><tr><td>Dar entradas e registar validades</td><td class="y">Sim</td><td class="y">Sim</td><td class="n">—</td></tr><tr><td>Registar desperdício</td><td class="y">Sim</td><td class="y">Sim</td><td class="n">—</td></tr><tr><td>Fazer encomendas</td><td class="y">Sim</td><td class="y">Sim</td><td class="n">—</td></tr><tr><td>Ver food cost e margens</td><td class="y">Sim</td><td class="n">—</td><td class="y">Sim</td></tr><tr><td>Relatórios e exportação</td><td class="y">Sim</td><td class="n">—</td><td class="y">Sim</td></tr></tbody></table></div>
+      </article>
+      <div style="display:grid;gap:22px"><article class="f"><h3>Vários restaurantes</h3><p>Stock e food cost por casa, e um resumo de todas.</p></article><article class="f"><h3>Relatório semanal</h3><p>Compras, desperdício, food cost e pratos que mais rendem.</p></article></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="perguntas">
+  <div class="wrap faq">
+    <h2>Perguntas frequentes</h2>
+    <div><details open><summary>Liga ao meu programa de faturação ou POS?</summary><p>Ainda não. Está em estudo. Para já, as saídas registam-se por prato ou por inventário.</p></details><details><summary>Serve para o HACCP?</summary><p>Ajuda a ter validades e lotes registados, mas não substitui o teu plano HACCP nem os registos que ele exige.</p></details><details><summary>E se o preço de um ingrediente mudar?</summary><p>O custo dos pratos atualiza com o preço da última compra, para veres logo que pratos ficaram caros.</p></details><details><summary>O que já funciona hoje?</summary><p>Stock, custos, preços, finanças e exportação para Excel. O que é específico da restauração está marcado como em desenvolvimento.</p></details><details><summary>Os dados do restaurante ficam protegidos?</summary><p>Cada conta só vê os seus próprios dados, e a regra é aplicada na base de dados, não apenas na app.</p></details></div>
+  </div>
+</section>
+
+<section class="band dark" id="contacto">
+  <div class="wrap contact">
+    <div>
+      <h2>Procuramos os primeiros restaurantes parceiros.</h2>
+      <p class="lead">Começamos pelo Porto. Os primeiros parceiros ajudam a definir esta versão e têm acesso antecipado a tudo o que estamos a construir.</p>
+      <div class="cl"><div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Visita ou demonstração online.</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Ajudamos a trazer o stock que já tens em Excel.</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc80" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg><span>Contacto direto com quem faz o produto.</span></div></div>
+    </div>
+    <form id="form" novalidate>
+      <label for="fNome">Nome<input id="fNome" name="nome" autocomplete="name" required></label>
+      <label for="fEmpresa">Empresa<input id="fEmpresa" name="empresa" autocomplete="organization"></label>
+      <label for="fEmail">Email<input id="fEmail" name="email" type="email" autocomplete="email" required></label>
+      <label for="fTel">Telefone<input id="fTel" name="telefone" type="tel" autocomplete="tel"></label>
+      <label for="fTipo">Tipo de casa<select id="fTipo" name="Tipo de casa"><option>Restaurante</option><option>Café ou snack-bar</option><option>Pastelaria</option><option>Take-away</option><option>Outro</option></select></label>
+      <label for="fRef">Refeições por dia<select id="fRef" name="Refeições por dia"><option>Até 50</option><option>50 a 150</option><option>Mais de 150</option></select></label>
+      <label class="full" for="fMsg">Mensagem<textarea id="fMsg" name="mensagem" placeholder="Localidade, quantos fornecedores tens, como fazes o inventário hoje…"></textarea></label>
+      <p class="err" id="fErr" hidden></p>
+      <button class="btn solid full" type="submit">Quero ser parceiro</button>
+      <p class="ok" id="fOk" hidden></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="band dark" style="padding-block:36px">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="Stock Builder"><span class="mk"></span><span class="wm"><b>STOCK</b><i>BUILDER</i></span></a>
+    <nav aria-label="Rodapé"><a href="../">Stock Builder</a><a href="../lojas/">Lojas de tecnologia</a><a href="../construcao/">Construção e materiais</a><a href="../madeiras/">Madeiras e carpintarias</a><a data-app="/privacidade" href="#">Privacidade</a><a data-app="/termos" href="#">Termos</a></nav>
+    <small>© 2026 Stock Builder</small>
+  </div>
+</footer>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const eur = (v, d = 0) => v.toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/\u00a0|\u202f/g, " ") + " €";
+const num = (v, d = 0) => v.toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/\u00a0|\u202f/g, " ");
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ARM = "M10,178 L160,178 C184,178 194,162 190,138 L178,66 C182,42 170,22 146,20 C124,18 110,30 112,46 C113,56 120,62 130,64 L142,108 C138,80 120,62 96,64 C68,66 50,90 42,114 C34,120 20,124 10,126 Z";
+let n = 0;
+document.querySelectorAll(".mk").forEach((el) => {
+  const id = "sb" + n++;
+  el.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="${id}a"><path d="${ARM}"/></clipPath><clipPath id="${id}l"><rect width="100" height="200"/></clipPath></defs><path d="${ARM}" fill="currentColor" clip-path="url(#${id}l)"/><g clip-path="url(#${id}a)" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M100,150 H138 V118 H168 M100,170 H158 V140 M100,96 H122 V70 H158 M132,44 H160"/></g><g clip-path="url(#${id}a)" fill="currentColor"><circle cx="168" cy="118" r="7"/><circle cx="158" cy="140" r="7"/><circle cx="158" cy="70" r="7"/><circle cx="160" cy="44" r="7"/><circle cx="122" cy="96" r="5"/></g><path d="${ARM}" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg>`;
+});
+const APP = (document.querySelector('meta[name="sb:app-url"]')?.content || "").replace(/\/$/, "");
+document.querySelectorAll("[data-app]").forEach((a) => { a.href = APP + a.dataset.app; });
+
+/* Ecrã: lista animada (exemplo) */
+const rows = [{"tag":"FRIO","t":"Natas 35% · 1 L · 6 un","s":"validade amanhã","e":"Usar já","k":"late"},{"tag":"SECO","t":"Arroz carolino · 5 kg","s":"encomenda ao distribuidor · sexta","e":"Encomendado","k":"wait"},{"tag":"PEIXE","t":"Bacalhau demolhado · 4 kg","s":"recebido às 8:40 · lote 2412","e":"Recebido","k":"done"},{"tag":"FRIO","t":"Ovos M · 4 dúzias","s":"abaixo do mínimo","e":"Repor","k":"wait"},{"tag":"BAR","t":"Água 0,5 L · 2 grades","s":"inventário de domingo","e":"Contado","k":"done"}];
+const lbl = (r) => `<li><span class="slot">${esc(r.tag)}</span><p>${esc(r.t)}<small>${esc(r.s)}</small></p><span class="st ${r.k}">${esc(r.e)}</span></li>`;
+const left = $("#left");
+const drawL = () => { left.innerHTML = rows.slice(0, 4).map(lbl).join(""); };
+drawL();
+if (!reduce) setInterval(() => { if (document.hidden) return; rows.unshift(rows.pop()); drawL(); }, 3200);
+
+/* Cálculo */
+(({ $, eur, num, esc }) => {
+        const pratos = [
+          { n: "Bacalhau à Brás", p: 14.5, i: [["Bacalhau demolhado 180 g", 2.52], ["Batata palha 80 g", 0.48], ["Ovos (2)", 0.44], ["Cebola, azeite e alho", 0.3], ["Salsa e azeitonas", 0.21]] },
+          { n: "Francesinha", p: 13, i: [["Pão de forma", 0.25], ["Carnes (bife, linguiça, fiambre)", 2.4], ["Queijo", 0.55], ["Molho", 0.9], ["Ovo", 0.22], ["Batata frita", 0.3]] },
+          { n: "Polvo à lagareiro", p: 22, i: [["Polvo 450 g", 7.2], ["Batata a murro", 0.4], ["Azeite e alho", 1.1], ["Grelos", 0.25]] },
+          { n: "Arroz de pato", p: 12.5, i: [["Pato 300 g", 2.25], ["Arroz carolino 100 g", 0.16], ["Chouriço", 0.45], ["Cebola, cenoura e caldo", 0.4]] },
+        ];
+        const sel = $("#cPrato"), pr = $("#cPreco");
+        sel.innerHTML = pratos.map((p, i) => `<option value="${i}">${esc(p.n)}</option>`).join("");
+        const go = () => {
+          const p = pratos[sel.value], price = Math.max(0.5, Number(pr.value) || 0);
+          const cost = p.i.reduce((a, x) => a + x[1], 0), net = price / 1.13, fc = (cost / net) * 100;
+          const big = $("#cBig");
+          big.textContent = num(fc, 0) + "%";
+          big.style.color = fc <= 32 ? "#2ecc80" : fc <= 38 ? "#e0c341" : "#ff4d7a";
+          $("#cIng").innerHTML = p.i.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${eur(b, 2)}</b></div>`).join("");
+          $("#cRows").innerHTML = [["Custo dos ingredientes", eur(cost, 2)], ["Preço sem IVA (13%)", eur(net, 2)], ["Margem bruta por prato", eur(net - cost, 2)], ["Preço para food cost de 30%", eur(Math.ceil((cost / 0.3) * 1.13 * 2) / 2, 2)]]
+            .map(([a, b]) => `<div class="row"><span>${a}</span><b>${b}</b></div>`).join("");
+        };
+        sel.addEventListener("change", () => { pr.value = pratos[sel.value].p; go(); });
+        pr.addEventListener("input", go);
+        pr.value = pratos[0].p;
+        go();
+      })({ $, eur, num, esc });
+
+/* Formulário */
+const MAIL = document.querySelector('meta[name="sb:contact-email"]')?.content || "";
+$("#form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target, err = $("#fErr"), ok = $("#fOk");
+  const nome = f.nome.value.trim(), email = f.email.value.trim();
+  err.hidden = true; ok.hidden = true;
+  if (!nome || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = "Indica o teu nome e um email válido."; err.hidden = false; return; }
+  const extra = [...f.querySelectorAll("select")].map((s) => s.name + ": " + s.value).join("\n");
+  const body = `Nome: ${nome}\nEmpresa: ${f.empresa.value}\nEmail: ${email}\nTelefone: ${f.telefone.value}\n${extra}\n\n${f.mensagem.value}`;
+  if (MAIL) {
+    location.href = `mailto:${MAIL}?subject=${encodeURIComponent("Parceiro restauração · " + (f.empresa.value || nome))}&body=${encodeURIComponent(body)}`;
+    ok.textContent = `Obrigado, ${nome}. Abrimos o teu email com o pedido pronto a enviar para ${MAIL}.`;
+  } else {
+    ok.textContent = `Obrigado, ${nome}. Esta é uma pré-visualização: o envio do pedido fica ligado quando o site for publicado.`;
+  }
+  ok.hidden = false;
+});
+}
+</script>
+</body>
+</html>

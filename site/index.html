@@ -212,9 +212,14 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .plan p{color:var(--mute)}
 .plan ul{margin:0;padding-left:18px;display:grid;gap:6px;align-content:start}
 .plan .btn{width:100%}
-.promo{display:grid;grid-template-columns:minmax(0,1.6fr) auto;gap:24px 56px;align-items:end}
-.promo>div{display:grid;gap:16px;justify-items:start}
-@media(max-width:860px){.promo{grid-template-columns:minmax(0,1fr)}}
+.sect{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.sc{display:grid;gap:10px;align-content:start;background:var(--card);box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:22px;text-decoration:none;transition:box-shadow .15s}
+.sc:hover{box-shadow:0 0 0 2px var(--ink)}
+.sc b{font-size:20px;letter-spacing:-.01em}
+.sc span{color:var(--mute)}
+.sc u{font-weight:600;text-underline-offset:3px}
+@media(max-width:1000px){.sect{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.sect{grid-template-columns:minmax(0,1fr)}}
 /* faq + contact */
 .faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px 56px}
 details{border-bottom:1.5px solid var(--line);padding:6px 0}
@@ -250,7 +255,7 @@ footer small{color:#8d8d89;font-size:14px}
   <div class="wrap">
     <a class="logo" href="#topo" aria-label="Stock Builder, início"><span class="mk"></span><span class="wm"><b>STOCK</b><i>BUILDER</i></span></a>
     <nav class="links" aria-label="Secções">
-      <a href="#produto">Produto</a><a href="#simulador">Simulador</a><a href="#empresas">Empresas</a><a href="#planos">Planos</a><a href="lojas/">Lojas de tecnologia</a><a href="#perguntas">Perguntas</a>
+      <a href="#produto">Produto</a><a href="#simulador">Simulador</a><a href="#empresas">Empresas</a><a href="#planos">Planos</a><a href="#setores">Setores</a><a href="#perguntas">Perguntas</a>
     </nav>
     <div class="navcta"><a class="btn ghost" data-app="/login" href="#">Entrar</a><a class="btn solid" href="#contacto">Pedir demonstração</a></div>
   </div>
@@ -399,14 +404,18 @@ footer small{color:#8d8d89;font-size:14px}
   </div>
 </section>
 
-<section class="band paper" aria-label="Stock Builder Lojas">
-  <div class="wrap promo">
-    <div>
-      <span class="tag">Novo</span>
-      <h2>Tens uma loja de telemóveis ou informática?</h2>
-      <p class="lead">O Stock Builder Lojas é a versão pensada para o teu balcão: cada equipamento pelo IMEI ou número de série, retomas com preço sugerido e as encomendas das transportadoras que recebes para os clientes levantarem.</p>
+<section class="band paper" id="setores">
+  <div class="wrap">
+    <div class="head2">
+      <h2>Um Stock Builder para cada tipo de negócio.</h2>
+      <p class="lead">A mesma base de stock, custos e margens, com o que cada setor precisa. As versões por setor estão em preparação e procuramos os primeiros parceiros.</p>
     </div>
-    <a class="btn solid" href="lojas/">Conhecer o Stock Builder Lojas</a>
+    <div class="sect">
+      <a class="sc" href="lojas/"><b>Lojas de tecnologia</b><span>Telemóveis e informática: IMEI e número de série, retomas e encomendas das transportadoras.</span><u>Ver a versão para lojas</u></a>
+      <a class="sc" href="construcao/"><b>Construção e materiais</b><span>Stock ao saco, ao metro e à palete, material por obra, encomendas e entregas em obra.</span><u>Ver a versão para construção</u></a>
+      <a class="sc" href="restauracao/"><b>Restauração</b><span>Validades e lotes, encomendas aos fornecedores, desperdício e o custo de cada prato.</span><u>Ver a versão para restaurantes</u></a>
+      <a class="sc" href="madeiras/"><b>Madeiras e carpintarias</b><span>Stock em m³ e em peças, encomendas por medida, cortes e sobras.</span><u>Ver a versão para madeiras</u></a>
+    </div>
   </div>
 </section>
 
@@ -510,7 +519,7 @@ footer small{color:#8d8d89;font-size:14px}
 <footer class="band dark" style="padding-block:36px">
   <div class="wrap">
     <a class="logo" href="#topo" aria-label="Stock Builder, início"><span class="mk"></span><span class="wm"><b>STOCK</b><i>BUILDER</i></span></a>
-    <nav aria-label="Rodapé"><a href="lojas/">Stock Builder Lojas</a><a data-app="/login" href="#">Entrar</a><a data-app="/criar-conta" href="#">Criar conta</a><a data-app="/privacidade" href="#">Privacidade</a><a data-app="/termos" href="#">Termos</a><a data-app="/cookies" href="#">Cookies</a></nav>
+    <nav aria-label="Rodapé"><a href="lojas/">Lojas</a><a href="construcao/">Construção</a><a href="restauracao/">Restauração</a><a href="madeiras/">Madeiras</a><a data-app="/login" href="#">Entrar</a><a data-app="/criar-conta" href="#">Criar conta</a><a data-app="/privacidade" href="#">Privacidade</a><a data-app="/termos" href="#">Termos</a><a data-app="/cookies" href="#">Cookies</a></nav>
     <small>© 2026 Stock Builder</small>
   </div>
 </footer>
