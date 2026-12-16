@@ -27,10 +27,6 @@ No topo de `index.html` e de `lojas/index.html` há duas linhas para ajustar (ig
 
 ## Domínio
 
-Sugestão: `stockbuilder.pt` para o site, com a versão para lojas em `stockbuilder.pt/lojas` (já funciona assim, sem custo extra) ou num subdomínio `lojas.stockbuilder.pt`. A app pode ficar em `app.stockbuilder.pt`.
+Sem custos: o site fica no endereço gratuito da Vercel (por exemplo `stock-builder.vercel.app`, se o nome estiver livre, escolhido em **Settings → Domains**), tal como a app em `app-stock-tau.vercel.app`.
 
-## Notas
-
-- Os números do painel, do simulador e dos exemplos são **dados de exemplo** e estão marcados como tal na página.
-- As funcionalidades para empresas (multi-utilizador, leitura de IMEI, sociedades, relatórios automáticos) aparecem como **Em desenvolvimento**.
-- O logótipo é o mesmo de `src/components/logo.tsx`.
+Se um dia quiserem domínio próprio, `stockbuilder.pt` parecia livre em dezembro de 2026 (`stockbuilder.com` e `stockbuilder.app` estão ocupados).
