@@ -3,6 +3,7 @@ import Link from "next/link";
 import { signOut } from "@/app/actions";
 import { ProfileForm, DeleteAccount } from "@/components/profile-forms";
 import { LegalLinks } from "@/components/legal-links";
+import { InstallApp } from "@/components/install-app";
 import type { Profile } from "@/lib/account";
 import { ACCOUNT_LABELS } from "@/lib/account";
 import { date } from "@/lib/format";
@@ -53,6 +54,8 @@ export default async function ProfilePage() {
         <h2 className="mb-3 font-bold">Os teus dados</h2>
         <ProfileForm profile={profile} />
       </section>
+
+      <InstallApp />
 
       <section className="card divide-y divide-black/5 dark:divide-white/10">
         <Link href="/nova-palavra-passe" className="flex items-center justify-between p-4">
