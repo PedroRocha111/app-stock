@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { parseMoney } from "@/lib/format";
 import { STATES, type ItemState } from "@/lib/types";
 import { ImageError, sanitizeImage } from "@/lib/images";
+import { cleanupOrphans } from "@/lib/cleanup";
 
 export type FormState = { error?: string } | undefined;
 
@@ -176,6 +177,8 @@ export async function saveItem(_prev: FormState, formData: FormData): Promise<Fo
     return { error: "Não foi possível guardar. Verifica os dados e tenta outra vez." };
   }
 
+  // Se mudaste a marca/modelo/variante do artigo, a antiga pode ter ficado vazia.
+  await cleanupOrphans(supabase);
   revalidatePath("/", "layout");
   redirect(`/items/${itemId}`);
 }
@@ -232,6 +235,7 @@ export async function deleteItem(formData: FormData) {
   const { data: current } = await supabase.from("items").select("image_path").eq("id", itemId).maybeSingle();
   const { error } = await supabase.from("items").delete().eq("id", itemId);
   if (!error && current?.image_path) await supabase.storage.from("fotos").remove([current.image_path]);
+  if (!error) await cleanupOrphans(supabase);
   revalidatePath("/", "layout");
   redirect("/");
 }
