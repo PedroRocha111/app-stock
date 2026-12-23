@@ -245,3 +245,23 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+export type DeleteItemsState = { error?: string; ok?: string } | undefined;
+
+/** Apaga vários artigos de uma vez (com vendas e fotos). */
+export async function deleteItems(_prev: DeleteItemsState, formData: FormData): Promise<DeleteItemsState> {
+  const { supabase } = await requireUser();
+  const ids = [...new Set(formData.getAll("ids").map((v) => clean(v)))].filter(isUuid).slice(0, 1000);
+  if (!ids.length) return { error: "Escolhe pelo menos um artigo." };
+  const { data: rows } = await supabase.from("items").select("id, image_path").in("id", ids);
+  const { error } = await supabase.from("items").delete().in("id", ids);
+  if (error) {
+    console.error("deleteItems", error);
+    return { error: "Não foi possível apagar. Tenta outra vez." };
+  }
+  const photos = (rows ?? []).map((r) => r.image_path).filter((p): p is string => Boolean(p));
+  if (photos.length) await supabase.storage.from("fotos").remove(photos);
+  await cleanupOrphans(supabase);
+  revalidatePath("/", "layout");
+  return { ok: ids.length === 1 ? "Artigo apagado." : `${ids.length} artigos apagados.` };
+}

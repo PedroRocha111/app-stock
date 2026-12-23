@@ -71,6 +71,12 @@ export default async function ManageCatalogPage({ searchParams }: PageProps<"/ca
       <div>
         <h1 className="text-2xl font-bold">Gerir catálogo</h1>
         <p className="text-sm text-zinc-500">Escolhe as que criaste por engano e apaga várias de uma vez. As que ficam sem artigos são apagadas sozinhas.</p>
+        <p className="mt-1 text-sm text-zinc-500">
+          Queres apagar tudo o que é de teste de uma vez?{" "}
+          <Link href="/perfil#comecar-do-zero" className="font-medium text-ink underline">
+            Começar do zero
+          </Link>
+        </p>
       </div>
 
       <div className="grid grid-cols-4 gap-1 rounded-2xl bg-black/5 p-1 dark:bg-white/10">

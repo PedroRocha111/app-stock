@@ -149,3 +149,38 @@ export async function deleteAccount(_prev: ProfileState, formData: FormData): Pr
   await supabase.auth.signOut({ scope: "local" });
   redirect("/login?conta=apagada");
 }
+
+/**
+ * "Começar do zero": apaga todos os artigos, vendas, marcas, modelos, variantes, categorias
+ * e as fotos deles. A conta, o perfil e as plataformas ficam. Útil depois de testar com dados fictícios.
+ */
+export async function resetData(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
+  const { supabase, userId } = await requireUser();
+  if (clean(formData.get("confirm")).toUpperCase() !== "APAGAR") return { error: "Escreve APAGAR para confirmar." };
+
+  // Artigos primeiro (as vendas e anúncios vão com eles), depois o catálogo.
+  const steps = [
+    supabase.from("items").delete().eq("user_id", userId),
+    supabase.from("brands").delete().eq("user_id", userId),
+    supabase.from("categories").delete().eq("user_id", userId),
+  ];
+  for (const step of steps) {
+    const { error } = await step;
+    if (error) {
+      console.error("resetData", error);
+      return { error: "Não foi possível apagar tudo. Tenta outra vez." };
+    }
+  }
+
+  for (const folder of ["brands", "models", "variants", "items"]) {
+    const prefix = `${userId}/${folder}`;
+    for (;;) {
+      const { data, error } = await supabase.storage.from("fotos").list(prefix, { limit: 100 });
+      if (error || !data?.length) break;
+      await supabase.storage.from("fotos").remove(data.map((f) => `${prefix}/${f.name}`));
+      if (data.length < 100) break;
+    }
+  }
+  revalidatePath("/", "layout");
+  return { ok: "Pronto! Está tudo limpo. Podes começar a registar os artigos reais." };
+}

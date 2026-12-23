@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { signOut } from "@/app/actions";
-import { AvatarPicker, ProfileForm, DeleteAccount } from "@/components/profile-forms";
+import { AvatarPicker, ProfileForm, DeleteAccount, ResetData } from "@/components/profile-forms";
 import { LegalLinks } from "@/components/legal-links";
 import { InstallApp } from "@/components/install-app";
 import { displayName, type Profile } from "@/lib/account";
@@ -97,6 +97,7 @@ export default async function ProfilePage() {
         </p>
       )}
 
+      <ResetData />
       <DeleteAccount />
       <LegalLinks />
     </div>

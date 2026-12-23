@@ -4,6 +4,7 @@ import { startTransition, useActionState, useRef, useState } from "react";
 import {
   changePassword,
   deleteAccount,
+  resetData,
   removeAvatar,
   sendPasswordEmail,
   updateProfile,
@@ -98,6 +99,29 @@ export function ChangePasswordForm() {
         </button>
       </form>
     </div>
+  );
+}
+
+export function ResetData() {
+  const [state, action, pending] = useActionState(resetData, undefined);
+  return (
+    <details id="comecar-do-zero" className="card scroll-mt-20 p-4">
+      <summary className="cursor-pointer font-semibold">Começar do zero (apagar dados de teste)</summary>
+      <form action={action} className="mt-3 space-y-3">
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Apaga todos os artigos, vendas, marcas, modelos, variantes, categorias e fotos, de uma vez. A tua conta fica. Ideal para
+          tirar os artigos de teste antes de começares com os reais. Não dá para desfazer.
+        </p>
+        <label className="field">
+          <span>Escreve APAGAR para confirmar</span>
+          <input name="confirm" autoComplete="off" required className="input" />
+        </label>
+        <Feedback state={state} />
+        <button className="btn w-full bg-rose-600 text-white" disabled={pending}>
+          {pending ? "A apagar…" : "Apagar todos os artigos e o catálogo"}
+        </button>
+      </form>
+    </details>
   );
 }
 
