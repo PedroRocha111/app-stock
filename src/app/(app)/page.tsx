@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ItemCard } from "@/components/item-card";
 import { ListControls } from "@/components/list-controls";
+import { SelectableItems } from "@/components/selectable-items";
 import { getCatalog } from "@/lib/data";
 import { signedUrls } from "@/lib/catalog";
 import { money } from "@/lib/format";
@@ -83,13 +84,12 @@ export default async function StockPage({ searchParams }: PageProps<"/">) {
           )}
         </div>
       ) : (
-        <ul className="space-y-2">
-          {shown.map((item) => (
-            <li key={item.id}>
-              <ItemCard item={item} platforms={platformMap} photoUrl={item.image_path ? photos.get(item.image_path) : undefined} />
-            </li>
-          ))}
-        </ul>
+        <SelectableItems
+          entries={shown.map((item) => ({
+            id: item.id,
+            node: <ItemCard item={item} platforms={platformMap} photoUrl={item.image_path ? photos.get(item.image_path) : undefined} />,
+          }))}
+        />
       )}
     </div>
   );

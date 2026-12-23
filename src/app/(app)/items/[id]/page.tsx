@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { deleteItem, undoSale } from "@/app/actions";
+import { undoSale } from "@/app/actions";
+import { DeleteItemButton } from "@/components/delete-item-button";
 import { getCatalog, getItem } from "@/lib/data";
 import { date, itemTitle, marginPct, money } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
@@ -116,13 +117,7 @@ export default async function ItemPage({ params }: PageProps<"/items/[id]">) {
             <button className="btn-secondary w-full">Anular venda (voltar ao stock)</button>
           </form>
         )}
-        <details className="text-center">
-          <summary className="cursor-pointer text-sm text-red-600">Apagar artigo</summary>
-          <form action={deleteItem} className="mt-2">
-            <input type="hidden" name="item_id" value={item.id} />
-            <button className="btn-danger w-full">Sim, apagar definitivamente</button>
-          </form>
-        </details>
+        <DeleteItemButton id={item.id} />
       </div>
     </div>
   );

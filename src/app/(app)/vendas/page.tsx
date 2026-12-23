@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GoalCard } from "@/components/goal-card";
 import { ListControls } from "@/components/list-controls";
+import { SelectableItems } from "@/components/selectable-items";
 import { MonthPicker } from "@/components/month-picker";
 import { signedUrls } from "@/lib/catalog";
 import { itemTitle, money } from "@/lib/format";
@@ -56,8 +57,6 @@ export default async function SalesPage({ searchParams }: PageProps<"/vendas">) 
   const yesterday = new Date(now.getTime() - 86_400_000).toISOString().slice(0, 10);
   const dayLabel = (d: string) =>
     d === today ? "Hoje" : d === yesterday ? "Ontem" : `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1].slice(0, 3)}${d.slice(0, 4) === today.slice(0, 4) ? "" : ` ${d.slice(0, 4)}`}`;
-  const days = new Map<string, ItemOverview[]>();
-  for (const i of shown) days.set(i.sale_date!, [...(days.get(i.sale_date!) ?? []), i]);
 
   const photos = await signedUrls(supabase, shown.map((i) => i.image_path ?? null));
 
@@ -106,44 +105,39 @@ export default async function SalesPage({ searchParams }: PageProps<"/vendas">) 
           {inPeriod.length ? "Nenhuma venda corresponde a esta pesquisa." : mes === "tudo" ? "Ainda não registaste vendas." : "Não há vendas neste mês. Escolhe outro mês em cima."}
         </div>
       ) : (
-        <div className="card px-3 py-1">
-          {[...days.entries()].map(([d, rows]) => (
-            <section key={d}>
-              <h2 className="pt-3 pb-1 text-xs font-semibold text-zinc-500">{dayLabel(d)}</h2>
-              <ul>
-                {rows.map((i) => {
-                  const url = i.image_path ? photos.get(i.image_path) : undefined;
-                  const p = Number(i.net_profit ?? 0);
-                  return (
-                    <li key={i.id} className="border-t border-black/5 first:border-t-0 dark:border-white/10">
-                      <Link href={`/items/${i.id}`} className="flex items-center gap-3 py-2.5">
-                        {url ? (
-                          // eslint-disable-next-line @next/next/no-img-element -- link assinado e temporário do Supabase
-                          <img src={url} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-black/10" />
-                        ) : (
-                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-zinc-200 text-sm font-bold text-zinc-500 dark:bg-zinc-800" aria-hidden>
-                            {i.brand_name.slice(0, 1).toUpperCase()}
-                          </span>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-semibold">{itemTitle(i)}</p>
-                          <p className="truncate text-xs text-zinc-500">{[i.sale_platform_name, i.category_name].filter(Boolean).join(" · ")}</p>
-                        </div>
-                        <div className="shrink-0 text-right">
-                          <p className="font-semibold tabular-nums">{money(i.sale_price)}</p>
-                          <p className={`text-sm font-medium tabular-nums ${p >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600"}`}>
-                            {p > 0 ? "+" : ""}
-                            {money(p)}
-                          </p>
-                        </div>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <SelectableItems
+          entries={shown.map((i) => {
+            const url = i.image_path ? photos.get(i.image_path) : undefined;
+            const p = Number(i.net_profit ?? 0);
+            return {
+              id: i.id,
+              group: dayLabel(i.sale_date!),
+              node: (
+                <Link href={`/items/${i.id}`} className="card flex items-center gap-3 px-3 py-2.5">
+                  {url ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- link assinado e temporário do Supabase
+                    <img src={url} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-black/10" />
+                  ) : (
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-zinc-200 text-sm font-bold text-zinc-500 dark:bg-zinc-800" aria-hidden>
+                      {i.brand_name.slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{itemTitle(i)}</p>
+                    <p className="truncate text-xs text-zinc-500">{[i.sale_platform_name, i.category_name].filter(Boolean).join(" · ")}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="font-semibold tabular-nums">{money(i.sale_price)}</p>
+                    <p className={`text-sm font-medium tabular-nums ${p >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600"}`}>
+                      {p > 0 ? "+" : ""}
+                      {money(p)}
+                    </p>
+                  </div>
+                </Link>
+              ),
+            };
+          })}
+        />
       )}
     </div>
   );

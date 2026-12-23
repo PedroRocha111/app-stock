@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryRow } from "@/components/catalog/category-row";
-import { EntityRow } from "@/components/catalog/entity-row";
+import { ManageList } from "@/components/catalog/manage-list";
 import { requireUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Gerir catálogo" };
@@ -51,13 +51,32 @@ export default async function ManageCatalogPage({ searchParams }: PageProps<"/ca
             const m = modelById.get(v.model_id);
             return { id: v.id, name: v.name, sub: [m && brandName.get(m.brand_id), m?.name].filter(Boolean).join(" "), items: n("variant_id", v.id), href: `/catalogo/variante/${v.id}` };
           });
+  // Quantas marcas/modelos/variantes não têm nenhum artigo (para o botão "Limpar").
+  const usedModels = new Set(items.map((i) => i.model_id));
+  const usedVariants = new Set(items.map((i) => i.variant_id));
+  const usedBrands = new Set(items.map((i) => i.brand_id));
+  const emptyBrands = new Set(brands.filter((b) => !usedBrands.has(b.id)).map((b) => b.id));
+  const emptyModels = new Set(models.filter((m) => !usedModels.has(m.id) && !emptyBrands.has(m.brand_id)).map((m) => m.id));
+  const orphans =
+    emptyBrands.size +
+    emptyModels.size +
+    variants.filter((v) => {
+      const m = modelById.get(v.model_id);
+      return !usedVariants.has(v.id) && !emptyModels.has(v.model_id) && !(m && emptyBrands.has(m.brand_id));
+    }).length;
   const level = tipo === "marcas" ? "marca" : tipo === "modelos" ? "modelo" : "variante";
 
   return (
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Gerir catálogo</h1>
-        <p className="text-sm text-zinc-500">Apaga marcas, modelos, variantes ou categorias que criaste por engano.</p>
+        <p className="text-sm text-zinc-500">Escolhe as que criaste por engano e apaga várias de uma vez. As que ficam sem artigos são apagadas sozinhas.</p>
+        <p className="mt-1 text-sm text-zinc-500">
+          Queres apagar tudo o que é de teste de uma vez?{" "}
+          <Link href="/perfil#comecar-do-zero" className="font-medium text-ink underline">
+            Começar do zero
+          </Link>
+        </p>
       </div>
 
       <div className="grid grid-cols-4 gap-1 rounded-2xl bg-black/5 p-1 dark:bg-white/10">
@@ -96,16 +115,7 @@ export default async function ManageCatalogPage({ searchParams }: PageProps<"/ca
       ) : rows.length === 0 ? (
         <div className="card py-10 text-center text-zinc-500">Ainda não há nada aqui.</div>
       ) : (
-        <>
-          <p className="text-xs text-zinc-500">
-            Só dá para apagar o que não tem artigos. Se tiver, abre-o e usa &ldquo;Juntar&rdquo; para passar os artigos para o certo.
-          </p>
-          <ul className="space-y-2">
-            {sortRows(rows).map((r) => (
-              <EntityRow key={r.id} level={level} {...r} />
-            ))}
-          </ul>
-        </>
+        <ManageList key={tipo} level={level} rows={sortRows(rows)} orphans={orphans} />
       )}
     </div>
   );
