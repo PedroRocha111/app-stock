@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { TABLE, type Level } from "@/lib/catalog";
 import { ImageError, sanitizeImage } from "@/lib/images";
+import { cleanupOrphans } from "@/lib/cleanup";
 import { requireUser } from "@/lib/supabase/server";
 
 export type CatalogState = { error?: string; ok?: string } | undefined;
@@ -154,4 +155,77 @@ export async function deleteCategory(formData: FormData) {
   if (/^[0-9a-f-]{36}$/.test(id)) await supabase.from("categories").delete().eq("id", id);
   revalidatePath("/", "layout");
   redirect("/catalogo/gerir?tipo=categorias");
+}
+
+const UUID = /^[0-9a-f-]{36}$/;
+
+/**
+ * Apaga várias marcas, modelos ou variantes de uma vez (página "Gerir").
+ * - Sem artigos: apaga logo.
+ * - Variantes com artigos: os artigos ficam só sem variante.
+ * - Marcas/modelos com artigos: só com with_items=1, e aí apaga também esses artigos.
+ */
+export async function deleteEntities(_prev: CatalogState, formData: FormData): Promise<CatalogState> {
+  const { supabase } = await requireUser();
+  const level = String(formData.get("level")) as Level;
+  const ids = [...new Set(formData.getAll("ids").map(String))].filter((id) => UUID.test(id)).slice(0, 500);
+  const withItems = formData.get("with_items") === "1";
+  if (!LEVELS.includes(level) || !ids.length) return { error: "Escolhe pelo menos um." };
+
+  const table = TABLE[level];
+  const { data: items, error: itemsError } = await supabase
+    .from("item_overview")
+    .select("id, image_path")
+    .in(ITEM_COLUMN[level], ids);
+  if (itemsError) return { error: "Não foi possível verificar os artigos. Tenta outra vez." };
+  const n = items?.length ?? 0;
+  if (n && level !== "variante" && !withItems) {
+    return { error: `${n === 1 ? "Há 1 artigo" : `Há ${n} artigos`} nest${ids.length === 1 ? "e" : "es"}. Confirma que queres apagar também os artigos.` };
+  }
+
+  // Fotos a apagar: as próprias, as dos modelos/variantes por baixo e as dos artigos.
+  const photos: (string | null)[] = [];
+  const { data: own } = await supabase.from(table).select("image_path").in("id", ids);
+  photos.push(...(own ?? []).map((r) => r.image_path));
+  if (level === "marca") {
+    const { data: ms } = await supabase.from("models").select("id, image_path").in("brand_id", ids);
+    photos.push(...(ms ?? []).map((m) => m.image_path));
+    const mIds = (ms ?? []).map((m) => m.id);
+    if (mIds.length) {
+      const { data: vs } = await supabase.from("variants").select("image_path").in("model_id", mIds);
+      photos.push(...(vs ?? []).map((v) => v.image_path));
+    }
+  } else if (level === "modelo") {
+    const { data: vs } = await supabase.from("variants").select("image_path").in("model_id", ids);
+    photos.push(...(vs ?? []).map((v) => v.image_path));
+  }
+
+  if (n && level !== "variante") {
+    photos.push(...(items ?? []).map((i) => i.image_path));
+    const del = await supabase.from("items").delete().in("id", (items ?? []).map((i) => i.id));
+    if (del.error) {
+      console.error("deleteEntities items", del.error);
+      return { error: "Não foi possível apagar os artigos. Tenta outra vez." };
+    }
+  }
+
+  const { error } = await supabase.from(table).delete().in("id", ids);
+  if (error) {
+    console.error("deleteEntities", error);
+    return { error: "Não foi possível apagar. Tenta outra vez." };
+  }
+  const files = photos.filter((p): p is string => Boolean(p));
+  if (files.length) await supabase.storage.from("fotos").remove(files);
+  revalidatePath("/", "layout");
+  const what = ids.length === 1 ? "Apagado" : `Apagados ${ids.length}`;
+  return { ok: n && level !== "variante" ? `${what}, com ${n} ${n === 1 ? "artigo" : "artigos"}.` : `${what}.` };
+}
+
+/** Apaga de uma vez todas as marcas, modelos e variantes que não têm nenhum artigo. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passa sempre o estado anterior
+export async function cleanupCatalog(_prev: CatalogState): Promise<CatalogState> {
+  const { supabase } = await requireUser();
+  const n = await cleanupOrphans(supabase);
+  revalidatePath("/", "layout");
+  return { ok: n ? `Limpeza feita: ${n} ${n === 1 ? "apagado" : "apagados"}.` : "Não havia nada sem artigos." };
 }

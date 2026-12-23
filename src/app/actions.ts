@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { parseMoney } from "@/lib/format";
 import { STATES, type ItemState } from "@/lib/types";
 import { ImageError, sanitizeImage } from "@/lib/images";
+import { cleanupOrphans } from "@/lib/cleanup";
 
 export type FormState = { error?: string } | undefined;
 
@@ -176,6 +177,8 @@ export async function saveItem(_prev: FormState, formData: FormData): Promise<Fo
     return { error: "Não foi possível guardar. Verifica os dados e tenta outra vez." };
   }
 
+  // Se mudaste a marca/modelo/variante do artigo, a antiga pode ter ficado vazia.
+  await cleanupOrphans(supabase);
   revalidatePath("/", "layout");
   redirect(`/items/${itemId}`);
 }
@@ -232,6 +235,7 @@ export async function deleteItem(formData: FormData) {
   const { data: current } = await supabase.from("items").select("image_path").eq("id", itemId).maybeSingle();
   const { error } = await supabase.from("items").delete().eq("id", itemId);
   if (!error && current?.image_path) await supabase.storage.from("fotos").remove([current.image_path]);
+  if (!error) await cleanupOrphans(supabase);
   revalidatePath("/", "layout");
   redirect("/");
 }
@@ -240,4 +244,24 @@ export async function signOut() {
   const { supabase } = await requireUser();
   await supabase.auth.signOut();
   redirect("/login");
+}
+
+export type DeleteItemsState = { error?: string; ok?: string } | undefined;
+
+/** Apaga vários artigos de uma vez (com vendas e fotos). */
+export async function deleteItems(_prev: DeleteItemsState, formData: FormData): Promise<DeleteItemsState> {
+  const { supabase } = await requireUser();
+  const ids = [...new Set(formData.getAll("ids").map((v) => clean(v)))].filter(isUuid).slice(0, 1000);
+  if (!ids.length) return { error: "Escolhe pelo menos um artigo." };
+  const { data: rows } = await supabase.from("items").select("id, image_path").in("id", ids);
+  const { error } = await supabase.from("items").delete().in("id", ids);
+  if (error) {
+    console.error("deleteItems", error);
+    return { error: "Não foi possível apagar. Tenta outra vez." };
+  }
+  const photos = (rows ?? []).map((r) => r.image_path).filter((p): p is string => Boolean(p));
+  if (photos.length) await supabase.storage.from("fotos").remove(photos);
+  await cleanupOrphans(supabase);
+  revalidatePath("/", "layout");
+  return { ok: ids.length === 1 ? "Artigo apagado." : `${ids.length} artigos apagados.` };
 }
