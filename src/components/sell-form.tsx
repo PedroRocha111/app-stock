@@ -70,7 +70,15 @@ export function SellForm({ item, platforms }: { item: ItemOverview; platforms: P
           </label>
           <label className="field">
             <span>Data</span>
-            <input name="sale_date" type="date" required defaultValue={item.sale_date ?? today()} className="input" />
+            <input
+              name="sale_date"
+              type="date"
+              required
+              min={item.purchase_date}
+              max={today()}
+              defaultValue={item.sale_date ?? (today() < item.purchase_date ? item.purchase_date : today())}
+              className="input"
+            />
           </label>
         </div>
       </section>

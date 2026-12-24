@@ -23,6 +23,9 @@ function isSaneDate(v: string) {
   return Number.isFinite(t) && t >= Date.parse("2000-01-01T00:00:00Z") && t <= Date.now() + 86_400_000;
 }
 
+/** 2026-12-24 → 24/12/2026 */
+const pt = (d: string) => d.split("-").reverse().join("/");
+
 function clean(raw: FormDataEntryValue | null) {
   return String(raw ?? "").trim().replace(/\s+/g, " ");
 }
@@ -98,6 +101,12 @@ export async function saveItem(_prev: FormState, formData: FormData): Promise<Fo
   if (notes && notes.length > MAX_NOTES) return { error: `As notas podem ter no máximo ${MAX_NOTES} caracteres.` };
   if (!isUuid(id) || !isUuid(purchasePlatformId) || !listed.every(isUuid) || listed.length > 20)
     return { error: "Pedido inválido." };
+  // Num artigo já vendido, a compra não pode ficar depois da venda.
+  if (id) {
+    const { data: sale } = await supabase.from("sales").select("sale_date").eq("item_id", id).maybeSingle();
+    if (sale && purchaseDate > sale.sale_date)
+      return { error: `A data de compra não pode ser depois da data de venda (${pt(sale.sale_date)}).` };
+  }
 
   // Foto (opcional): limpa no servidor antes de gravar qualquer coisa.
   const photo = formData.get("photo");
@@ -198,6 +207,10 @@ export async function sellItem(_prev: FormState, formData: FormData): Promise<Fo
     return { error: "Indica o preço de venda (ex: 40 ou 39,90)." };
   if (Number.isNaN(fees) || Number.isNaN(shipping)) return { error: "Taxas ou portes inválidos." };
   if (!isSaneDate(saleDate)) return { error: "Indica uma data de venda válida." };
+  const { data: bought } = await supabase.from("items").select("purchase_date").eq("id", itemId).maybeSingle();
+  if (!bought) return { error: "Artigo em falta." };
+  if (saleDate < bought.purchase_date)
+    return { error: `A data de venda não pode ser antes da data de compra (${pt(bought.purchase_date)}).` };
 
   const { error } = await supabase.from("sales").upsert(
     {
