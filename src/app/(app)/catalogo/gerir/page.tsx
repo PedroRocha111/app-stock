@@ -35,9 +35,9 @@ export default async function ManageCatalogPage({ searchParams }: PageProps<"/ca
   const n = (key: "brand_id" | "model_id" | "variant_id" | "category_id", id: string) => items.filter((i) => i[key] === id).length;
   const plural = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
 
-  // Os que não têm artigos aparecem primeiro: são os que normalmente foram criados por engano.
-  const sortRows = <T extends { items: number; name: string }>(rows: T[]) =>
-    rows.sort((a, b) => Number(a.items > 0) - Number(b.items > 0) || a.name.localeCompare(b.name));
+  // Por ordem alfabética (sem ligar a maiúsculas nem acentos).
+  const sortRows = <T extends { name: string; sub: string }>(rows: T[]) =>
+    rows.sort((a, b) => a.name.localeCompare(b.name, "pt", { sensitivity: "base" }) || a.sub.localeCompare(b.sub, "pt", { sensitivity: "base" }));
 
   const rows =
     tipo === "marcas"
@@ -100,7 +100,7 @@ export default async function ManageCatalogPage({ searchParams }: PageProps<"/ca
           <>
             <p className="text-xs text-zinc-500">Ao apagar uma categoria nenhum artigo é apagado: os modelos ficam só sem categoria.</p>
             <ul className="space-y-2">
-              {(catsRes.data ?? []).map((c) => (
+              {[...(catsRes.data ?? [])].sort((a, b) => a.name.localeCompare(b.name, "pt", { sensitivity: "base" })).map((c) => (
                 <CategoryRow
                   key={c.id}
                   id={c.id}

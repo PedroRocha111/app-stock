@@ -214,6 +214,7 @@ export function ItemForm({ catalog, item, photoUrl }: { catalog: Catalog; item?:
               name="purchase_date"
               type="date"
               required
+              max={item?.sale_date ?? today()}
               defaultValue={item?.purchase_date ?? today()}
               className="input"
             />
